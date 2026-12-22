@@ -54,7 +54,8 @@ function bridge(c) {
   const rd = [0, 1, 2, 3].filter(d => c.e[d] === 1);
   return rd.map(d => roadLine(d, 34, '#9b5f38')).join('') + rd.map(d => roadLine(d, 29, '#e2a56b')).join('') + rd.map(d => roadLine(d, 21, ROAD.top)).join('') + lanes(rd);
 }
-function art(c) {
+// `top` false leaves out a special building, so traffic can be drawn between it and its road.
+function art(c, top = true) {
   const v = c.v || 0, legs = k => c.e.map((q, d) => q === k ? d : -1).filter(d => d >= 0), rd = legs(1);
   let s = R(0, 0, 100, 100, GROUND[c.t]);
   if (c.t === 'river') {
@@ -69,7 +70,7 @@ function art(c) {
   }
   const cap = (r, f) => rd.length ? C(50, 50, r, f) : '';
   s += rd.map(d => roadLine(d, 27, ROAD.edge)).join('') + cap(13.5, ROAD.edge) + rd.map(d => roadLine(d, 20, ROAD.top)).join('') + cap(10, ROAD.top) + lanes(rd);
-  if (TYPES[c.t].civic) return s + MARK[c.t];
+  if (TYPES[c.t].civic) return s + (top ? MARK[c.t] : '');
   SPOTS.forEach(([x, y], i) => {
     const k = (v >> i) + i;
     if (c.t === 'home') s += i === 1 ? tree(x + 11, y + 13, 1.05) + tree(x + 24, y + 22, .85) + flowers(x + 6, y + 26) : house(x, y, ROOF[k % 4]);

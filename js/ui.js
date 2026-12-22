@@ -99,13 +99,16 @@ function drawCity() {
   const h = [];
   for (let i = 0; i < N * N; i++) {
     const x = i % N * 100, y = Math.floor(i / N) * 100, c = S.b[i];
-    h.push(c ? `<g data-i="${i}" transform="translate(${x} ${y})"><g>${art(c)}<path d="M0 100V0H100" fill="none" stroke="#ffffff55" stroke-width="2"/><path d="M100 0V100H0" fill="none" stroke="#17324d26" stroke-width="2"/></g></g>` : `<rect x="${x + 6}" y="${y + 6}" width="88" height="88" rx="10" fill="#ffffff12" stroke="#ffffff30" stroke-width="2" stroke-dasharray="6 7"/>`);
+    h.push(c ? `<g data-i="${i}" transform="translate(${x} ${y})"><g>${art(c, false)}<path d="M0 100V0H100" fill="none" stroke="#ffffff55" stroke-width="2"/><path d="M100 0V100H0" fill="none" stroke="#17324d26" stroke-width="2"/></g></g>` : `<rect x="${x + 6}" y="${y + 6}" width="88" height="88" rx="10" fill="#ffffff12" stroke="#ffffff30" stroke-width="2" stroke-dasharray="6 7"/>`);
   }
   const now = h.join(''); if (now === built) return;
   built = now; $('city').innerHTML = now;
-  $('life').style.setProperty('--t', performance.now() / 1000); $('life').innerHTML = life(S.b);
-  const fresh = gain && $('city').querySelector(`[data-i="${gain.at}"]`);
-  if (fresh) { fresh.parentNode.append(fresh); fresh.firstElementChild.setAttribute('class', 'land'); }
+  $('map').style.setProperty('--t', performance.now() / 1000); // keeps everyone where they were on their trip
+  $('life').innerHTML = life(S.b); $('tops').innerHTML = tops(S.b); $('fumes').innerHTML = fumes(S.b);
+  if (gain) for (const layer of ['city', 'tops']) { // the new tile drops in, and its building with it
+    const fresh = $(layer).querySelector(`[data-i="${gain.at}"]`);
+    if (fresh) { fresh.parentNode.append(fresh); fresh.firstElementChild.setAttribute('class', 'land'); }
+  }
 }
 function render() {
   drawCity();
@@ -216,8 +219,8 @@ function show(front) {
   $('front').hidden = !front; document.querySelector('main').hidden = front;
   if (!front) $('town').innerHTML = ''; // stops its smoke while a game is on
 }
-// Leaves the landing page for the board. The first ever game opens with the quick rules.
-function play() { show(false); render(); if (!store.get('seen')) $('help').showModal(); }
+// Leaves the landing page for the board, and redraws it so its traffic starts now. The first ever game opens with the quick rules.
+function play() { show(false); built = ''; render(); if (!store.get('seen')) $('help').showModal(); }
 $('f-go').onclick = play;
 $('f-new').onclick = () => sure('f-new', () => { start(anySeed()); play(); });
 $('f-duel').onclick = () => duel();

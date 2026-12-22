@@ -2,10 +2,11 @@
 if (typeof module !== 'undefined') Object.assign(globalThis, require('./logic.js'), require('./art.js'), require('./life.js'), require('./news.js'), require('./guide.js'));
 
 const TOWN = 'home:0110 school:0111 home:0101 shop:0111 home:0101 home:0011 / home:1110 sewage:1101 bakery:0101 clinic:1101 home:0001 park:1010 / river:1212 river:0202 river:0202 river:0202 river:0202 river:1212 / ind:1100 ind:0101 chem:0111 shop:0101 home:0101 home:1001 / park:0000 landfill:0100 stadium:1101 shop:0101 library:0101 home:0001';
-// Cars that drive around the block forever, on the right-hand side of the road.
-const car = (c, wait) => `<g class="car" style="animation-delay:-${wait}s">${R(-9, 0.5, 18, 10, '#17324d40', 3)}${R(-9, 0, 18, 9, c, 3)}${R(-5, 1.5, 9, 6, '#33475b', 1.5)}${R(-3, 1.5, 5, 6, c, 1)}</g>`;
-// A small living town, with the sewage plant beside the bakery.
-const townPicture = () => `<svg viewBox="0 0 600 500" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${drawMap(TOWN)}${life(exampleBoard(TOWN).b)}${['#ff5a4e', '#ffd53d', '#ffffff'].map((c, i) => car(c, i * 5.5)).join('')}</svg>`;
+// A small living town, with the sewage plant beside the bakery. It has the same layers and traffic as a real game.
+function townPicture() {
+  const { b } = exampleBoard(TOWN), M = moods(b), tiles = draw => each(b, (c, i) => `<g ${at_(i)}>${draw(c, i)}</g>`);
+  return `<svg viewBox="0 0 600 500" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${tiles(c => art(c, false))}${life(b)}${tops(b)}${fumes(b)}${tiles((c, i) => M[i] ? face(M[i].v) : '')}</svg>`;
+}
 
 // ---------- History ----------
 const KEEP = 50;
