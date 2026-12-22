@@ -2,14 +2,14 @@
 // Every action returns true if something changed, so the screen knows to redraw.
 if (typeof module !== 'undefined') Object.assign(globalThis, require('./logic.js'));
 
-// S is the saved game: board, deck and so on.
+// S is the saved game: board, deck and so on. In a challenge, S.vs is { score }: the friend's score, or null until they play.
 // ghost is the tile being tried out, look is the placed tile being inspected.
 // view is the score bar being explained on the board: homes, shops, factories or special.
 // gain is what the last turn earned: { total, tiles: { square: points } }, so the screen can show it.
 let S, ghost = null, look = null, view = null, gain = null;
 
-function newGame(seed, daily) {
-  S = { v: SETTINGS.version, seed, daily, ...deal(seed), i: 0, par: null, done: false };
+function newGame(seed, vs = null) {
+  S = { v: SETTINGS.version, seed, vs, ...deal(seed), i: 0, par: null, done: false };
   // The rival gets its own copies, so nothing the player does can affect it.
   S.base = S.b.slice(); S.deck0 = S.deck.map(c => ({ ...c }));
   ghost = look = view = gain = null;
@@ -80,7 +80,7 @@ function scoreView(k, b) {
     for (const c of homes) sort(c, met(c) === NEEDS.length ? 2 : met(c) >= 3 ? 1 : 0);
     const short = NEEDS.map(x => [NEED_NAMES[x], homes.filter(c => !I.needs[c.i][x]).length]).filter(x => x[1]).sort((a, z) => z[1] - a[1]);
     const block = Math.max(...homes.map(c => I.group[c.i]));
-    text = 'Mood × needs reached by road × block bonus. ' + (short.length ? `No road to ${short.slice(0, 2).map(([x, m]) => `${x}: ${several(m, 'home', 'homes')}`).join('. No road to ')}.` : 'Every home reaches everything!') + ` Biggest block: ${block}${block < 5 ? `. Reach ${block < 3 ? 3 : 5} for ×${blockBonus(block < 3 ? 3 : 5)}` : ''}.`;
+    text = 'Mood × connections × group bonus. ' + (short.length ? `No road to ${short.slice(0, 2).map(([x, m]) => `${x}: ${several(m, 'home', 'homes')}`).join('. No road to ')}.` : 'Every home reaches everything!') + ` Biggest group: ${block}${block < 5 ? `. Reach ${block < 3 ? 3 : 5} for ×${blockBonus(block < 3 ? 3 : 5)}` : ''}.`;
   } else if (k === 'shops') {
     for (const c of of('shop')) { const n = I.customers[c.i] || 0; sort(c, n >= 3 ? 2 : n ? 1 : 0); }
     const none = bad.length;
@@ -103,7 +103,7 @@ function tileReport(b, i) {
   if (t === 'home') {
     out.needs = NEEDS.map(n => [n[0].toUpperCase() + n.slice(1), I.needs[i][n]]);
     const x = blockBonus(I.group[i]);
-    out.sum = `mood ${v} × ${out.needs.filter(n => n[1]).length} needs${x > 1 ? ` × ${x} for a block of ${I.group[i]}` : ''}`;
+    out.sum = `mood ${v} × ${out.needs.filter(n => n[1]).length} connections${x > 1 ? ` × ${x} for a group of ${I.group[i]}` : ''}`;
   } else if (t === 'shop') out.sum = `mood ${v} × ${several(I.customers[i] || 0, 'home', 'homes')} close by road`;
   else if (t === 'ind') out.sum = `${SCORE.factory} × a group of ${I.group[i]}`;
   else out.sum = 'its mood';

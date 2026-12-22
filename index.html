@@ -3,28 +3,40 @@
 <title>Zoned Out</title>
 <meta name="description" content="A tile-laying city builder where bad luck puts the sewage plant next to the bakery.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Old+Standard+TT:wght@400;700&family=Overpass:wght@500;700;900&family=UnifrakturCook:wght@700&display=swap">
-<link rel="stylesheet" href="css/style.css?v=fd0908bb">
-<link rel="manifest" href="manifest.webmanifest?v=fd0908bb">
-<link rel="apple-touch-icon" href="icons/icon-180.png?v=fd0908bb">
-<link rel="icon" href="icons/icon-192.png?v=fd0908bb">
-<meta name="theme-color" content="#0f4a4d">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Old+Standard+TT:wght@400;700&family=UnifrakturCook:wght@700&display=swap">
+<link rel="stylesheet" href="css/style.css?v=55c3885b">
+<link rel="manifest" href="manifest.webmanifest?v=55c3885b">
+<link rel="apple-touch-icon" href="icons/icon-180.png?v=55c3885b">
+<link rel="icon" href="icons/icon-192.png?v=55c3885b">
+<meta name="theme-color" content="#2e97e5">
 <meta name="apple-mobile-web-app-title" content="Zoned Out">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 </head><body>
 
+<section id="front" hidden>
+  <div id="brand"></div>
+  <div id="town"></div>
+  <nav id="choices">
+    <button id="f-go" class="go"></button>
+    <button id="f-new"><i data-icon="play"></i><span>New game</span></button>
+    <button id="f-duel"><i data-icon="duel"></i><span>Challenge</span></button><button id="f-past"></button>
+    <button id="f-how"><i data-icon="rules"></i><span>Quick rules</span></button><button id="f-tiles"><i data-icon="homes"></i><span>Tile guide</span></button>
+  </nav>
+</section>
+
 <main>
   <header>
     <div id="top"><h1>Zoned Out</h1><b id="score">0</b><span id="best"></span><span id="left"></span></div>
+    <div id="track"><div id="bar"></div></div>
     <div id="meters">
-      <button id="v-homes" aria-pressed="false">Homes<b></b></button>
-      <button id="v-shops" aria-pressed="false">Shops<b></b></button>
-      <button id="v-factories" aria-pressed="false">Factories<b></b></button>
-      <button id="v-special" aria-pressed="false">Special<b></b></button>
+      <button id="v-homes" aria-pressed="false"><i data-icon="homes"></i><span>Homes</span><b></b></button>
+      <button id="v-shops" aria-pressed="false"><i data-icon="shops"></i><span>Shops</span><b></b></button>
+      <button id="v-factories" aria-pressed="false"><i data-icon="factories"></i><span>Factories</span><b></b></button>
+      <button id="v-special" aria-pressed="false"><i data-icon="special"></i><span>Special</span><b></b></button>
     </div>
-    <button id="open">Menu</button>
+    <button id="open" aria-label="Menu"><i data-icon="menu"></i></button>
   </header>
   <div id="map">
     <svg id="city" viewBox="0 0 800 800" aria-hidden="true"></svg>
@@ -42,17 +54,22 @@
 </main>
 
 <dialog id="paper" aria-label="City inspection"><div class="pad" id="news"></div></dialog>
-<dialog id="menu" aria-label="Menu"><div class="pad"><button id="how">How to play</button><button id="tiles">Tile guide</button><button id="daily">Daily city</button><button id="fresh">New city</button><button id="back" class="go">Back to my city</button></div></dialog>
-<dialog id="guide" aria-label="Tile guide"><div class="pad" id="pages"></div><button class="go" id="shut">Back to my city</button></dialog>
+<dialog id="menu" aria-label="Menu"><div class="pad"><button id="how">Quick rules</button><button id="tiles">Tile guide</button><button id="fresh">New game</button><button id="leave">Main menu</button><button id="back" class="go">Back to my city</button></div></dialog>
+<dialog id="guide" aria-label="Tile guide"><div class="pad" id="pages"></div><button class="go shut" id="shut">Done</button></dialog>
+<dialog id="past" aria-label="My cities"><div class="pad" id="cities"></div><button class="go shut" id="past-shut">Done</button></dialog>
+<dialog id="duel" aria-label="Challenge a friend"><div class="pad" id="dare-box"></div></dialog>
 <dialog id="help" aria-labelledby="hh"><div class="pad"><h2 id="hh">Build the least terrible city</h2><div id="howto"></div>
-<button class="go" id="ok">Start building</button></div></dialog>
+<button class="go" id="ok">Got it</button></div></dialog>
 
-<script src="js/settings.js?v=fd0908bb"></script>
-<script src="js/logic.js?v=fd0908bb"></script>
-<script src="js/game.js?v=fd0908bb"></script>
-<script src="js/art.js?v=fd0908bb"></script>
-<script src="js/life.js?v=fd0908bb"></script>
-<script src="js/news.js?v=fd0908bb"></script>
-<script src="js/guide.js?v=fd0908bb"></script>
-<script src="js/ui.js?v=fd0908bb"></script>
+<script src="js/settings.js?v=55c3885b"></script>
+<script src="js/logic.js?v=55c3885b"></script>
+<script src="js/game.js?v=55c3885b"></script>
+<script src="js/art.js?v=55c3885b"></script>
+<script src="js/logo.js?v=55c3885b"></script>
+<script src="js/life.js?v=55c3885b"></script>
+<script src="js/news.js?v=55c3885b"></script>
+<script src="js/challenge.js?v=55c3885b"></script>
+<script src="js/guide.js?v=55c3885b"></script>
+<script src="js/front.js?v=55c3885b"></script>
+<script src="js/ui.js?v=55c3885b"></script>
 </body></html>

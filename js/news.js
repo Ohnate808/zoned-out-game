@@ -84,21 +84,24 @@ function photoFrame(pair) {
   const slide = (mid, size) => size > 800 + PAD * 2 ? 400 - size / 2 : Math.max(-PAD, Math.min(800 + PAD - size, mid - size / 2));
   return [slide(x + w / 2, wide), slide(y + h / 2, tall), wide, tall].map(Math.round);
 }
-// Builds the front page for a finished game: its HTML, plus the text for "Copy result".
+// How a challenge went, in one line.
+const versus = (mine, theirs) => mine > theirs ? `Beat your friend by ${pts(mine - theirs)}` : mine < theirs ? `Your friend won by ${pts(theirs - mine)}` : 'Tied with your friend';
+// Builds the front page for a finished game: its HTML, plus its headline.
 function newspaper(S) {
   const I = inspect(S.b), [lead] = stories(I), p = I.parts, pair = lead.a === undefined ? [] : [lead.a, lead.b], view = photoFrame(pair);
   const cap = pair.length ? `${TYPES[S.b[lead.a].t].name} and ${label(S.b[lead.b].t)}, circled` : `${S.town}, seen from above`;
   const photo = S.b.map((c, i) => `<g transform="translate(${i % N * 100} ${Math.floor(i / N) * 100})">${c ? art(c) + (I.moods[i] ? face(I.moods[i].v) : '') : R(0, 0, 100, 100, '#7fae6a')}</g>`).join('');
   const rings = pair.map(i => ['#fff', '#e0392d'].map((col, k) => `<circle cx="${i % N * 100 + 50}" cy="${Math.floor(i / N) * 100 + 50}" r="55" fill="none" stroke="${col}" stroke-width="${k ? 7 : 13}"/>`).join('')).join('');
-  const d = I.total - S.par, vs = d > 0 ? `Beat the rival by ${pts(d)}` : d < 0 ? `Rival won by ${pts(-d)}` : 'Tied with the rival';
+  const d = I.total - S.par, rival = d > 0 ? `Beat the rival by ${pts(d)}` : d < 0 ? `Rival won by ${pts(-d)}` : 'Tied with the rival';
+  // In a challenge the first try counts, because after that you know what is coming.
+  const mine = S.first ?? I.total, vs = !S.vs ? rival : (S.first == null ? '' : `First try counts: ${pts(mine)}. `) + (S.vs.score == null ? 'Now send your score' : versus(mine, S.vs.score));
   const record = S.best && I.total > S.best, best = record ? `<strong class="new">New best! Up ${pts(I.total - S.best)}</strong>` : S.best ? `${pts(S.best - I.total)} short of your best` : 'First score. Now beat it';
-  const html = `<div class="mast">The Daily Plot</div><div class="date"><span>${S.town}</span><span>${S.daily ? 'Daily city' : 'City no. ' + S.seed}</span></div>
+  const html = `<div class="mast">The Daily Plot</div><div class="date"><span>${S.town}</span><span>${S.vs ? 'Challenge' : S.daily ? 'Daily city' : 'City no. ' + S.seed}</span></div>
   <h2>${lead.h}</h2><figure><svg viewBox="${view.join(' ')}" role="img" aria-label="${cap}">${R(-400, -400, 1600, 1600, '#7fae6a')}<g class="photo">${photo}</g>${rings}</svg></figure><p>${lead.p}</p>
   <div class="score"><div class="big"><b>${pts(I.total)}</b><span><strong>${grade(I.total)}</strong><br>${best}<br>${vs}</span></div>
   <div class="parts">${[['Homes', p.homes], ['Shops', p.shops], ['Factories', p.factories], ['Special', p.special]].map(([n, v]) => `<span>${n}<b>${pts(v)}</b></span>`).join('')}</div></div>
-  <div class="btns"><button id="see">Look at my city</button><button id="copy">Copy result</button><button id="again">Replay city</button><button id="new2" class="go">New city</button></div>`;
-  const share = `Zoned Out, ${S.daily ? 'daily city' : 'city no. ' + S.seed}: ${pts(I.total)} points (rival ${pts(S.par)})\n“${lead.h}”\nBeat that!`;
-  return { html, share };
+  <div class="btns"><button id="see">Look at my city</button><button id="dare">${S.vs ? 'Send my score' : 'Challenge a friend'}</button><button id="again">Replay city</button><button id="new2" class="go">New game</button></div>`;
+  return { html, headline: lead.h, mine };
 }
 
-if (typeof module !== 'undefined') module.exports = { STORY, WANT, stories, grade, pts, photoFrame, newspaper };
+if (typeof module !== 'undefined') module.exports = { STORY, WANT, stories, grade, pts, photoFrame, versus, newspaper };
