@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Zoned Out</title>
+<meta name="description" content="A tile-laying city builder where bad luck puts the sewage plant next to the bakery.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Old+Standard+TT:wght@400;700&family=Overpass:wght@500;700;900&family=UnifrakturCook:wght@700&display=swap">
+<link rel="stylesheet" href="css/style.css?v=fd0908bb">
+<link rel="manifest" href="manifest.webmanifest?v=fd0908bb">
+<link rel="apple-touch-icon" href="icons/icon-180.png?v=fd0908bb">
+<link rel="icon" href="icons/icon-192.png?v=fd0908bb">
+<meta name="theme-color" content="#0f4a4d">
+<meta name="apple-mobile-web-app-title" content="Zoned Out">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+</head><body>
+
+<main>
+  <header>
+    <div id="top"><h1>Zoned Out</h1><b id="score">0</b><span id="best"></span><span id="left"></span></div>
+    <div id="meters">
+      <button id="v-homes" aria-pressed="false">Homes<b></b></button>
+      <button id="v-shops" aria-pressed="false">Shops<b></b></button>
+      <button id="v-factories" aria-pressed="false">Factories<b></b></button>
+      <button id="v-special" aria-pressed="false">Special<b></b></button>
+    </div>
+    <button id="open">Menu</button>
+  </header>
+  <div id="map">
+    <svg id="city" viewBox="0 0 800 800" aria-hidden="true"></svg>
+    <svg id="life" viewBox="0 0 800 800" aria-hidden="true"></svg>
+    <svg id="board" viewBox="0 0 800 800" role="group" aria-label="City board, 8 by 8 tiles" tabindex="0"></svg>
+  </div>
+  <section id="tray">
+    <div id="info">
+    <div id="hand"><button id="cur" aria-label="Rotate tile"></button><button id="about" aria-label="How to use this tile"><span id="name"></span><span id="q">?</span><span id="note"></span></button><div id="next"></div></div>
+    <div id="say" aria-live="polite"></div>
+    <div id="tell" aria-live="polite"></div>
+    </div>
+    <div class="row"><button id="rotate">Rotate</button><button id="place" class="go">Place tile</button></div>
+  </section>
+</main>
+
+<dialog id="paper" aria-label="City inspection"><div class="pad" id="news"></div></dialog>
+<dialog id="menu" aria-label="Menu"><div class="pad"><button id="how">How to play</button><button id="tiles">Tile guide</button><button id="daily">Daily city</button><button id="fresh">New city</button><button id="back" class="go">Back to my city</button></div></dialog>
+<dialog id="guide" aria-label="Tile guide"><div class="pad" id="pages"></div><button class="go" id="shut">Back to my city</button></dialog>
+<dialog id="help" aria-labelledby="hh"><div class="pad"><h2 id="hh">Build the least terrible city</h2><div id="howto"></div>
+<button class="go" id="ok">Start building</button></div></dialog>
+
+<script src="js/settings.js?v=fd0908bb"></script>
+<script src="js/logic.js?v=fd0908bb"></script>
+<script src="js/game.js?v=fd0908bb"></script>
+<script src="js/art.js?v=fd0908bb"></script>
+<script src="js/life.js?v=fd0908bb"></script>
+<script src="js/news.js?v=fd0908bb"></script>
+<script src="js/guide.js?v=fd0908bb"></script>
+<script src="js/ui.js?v=fd0908bb"></script>
+</body></html>
