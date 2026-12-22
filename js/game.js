@@ -74,7 +74,7 @@ function scoreView(k, b) {
   const of = t => cs.filter(c => c.t === t), sort = (c, v) => (v > 1 ? good : v ? mid : bad).push(c.i);
   let text;
   if (k === 'homes') {
-    const homes = of('home'), n = homes.length;
+    const homes = cs.filter(isHome), n = homes.length;
     if (!n) return { good, mid, bad, text: 'No homes yet. Homes earn the most points, so build some soon.' };
     const met = c => NEEDS.filter(x => I.needs[c.i][x]).length;
     for (const c of homes) sort(c, met(c) === NEEDS.length ? 2 : met(c) >= 3 ? 1 : 0);
@@ -89,7 +89,7 @@ function scoreView(k, b) {
     for (const c of of('ind')) sort(c, I.group[c.i] >= 3 ? 2 : I.group[c.i] === 2 ? 1 : 0);
     text = of('ind').length ? `Each factory earns ${SCORE.factory} × the size of its group. Keep them side by side.` : 'No factories yet. Group them together, away from homes.';
   } else {
-    const all = cs.filter(c => !['home', 'shop', 'ind'].includes(c.t));
+    const all = cs.filter(c => !isHome(c) && c.t !== 'shop' && c.t !== 'ind');
     for (const c of all) sort(c, I.moods[c.i].v >= 70 ? 2 : I.moods[c.i].v >= 45 ? 1 : 0);
     text = all.length ? 'Schools, clinics and other special buildings earn their own mood, so keep them happy.' : 'No special buildings yet, such as a school or a bakery.';
   }
@@ -100,10 +100,10 @@ function tileReport(b, i) {
   const I = inspect(b), t = b[i].t, v = I.moods[i] && I.moods[i].v;
   if (!(i in I.points)) return null;
   const out = { points: I.points[i], sum: '', needs: [] };
-  if (t === 'home') {
+  if (isHome(b[i])) {
     out.needs = NEEDS.map(n => [n[0].toUpperCase() + n.slice(1), I.needs[i][n]]);
     const x = blockBonus(I.group[i]);
-    out.sum = `mood ${v} × ${out.needs.filter(n => n[1]).length} connections${x > 1 ? ` × ${x} for a group of ${I.group[i]}` : ''}`;
+    out.sum = `mood ${v} × ${out.needs.filter(n => n[1]).length} connections${x > 1 ? ` × ${x} (group of ${I.group[i]})` : ''}`;
   } else if (t === 'shop') out.sum = `mood ${v} × ${several(I.customers[i] || 0, 'home', 'homes')} close by road`;
   else if (t === 'ind') out.sum = `${SCORE.factory} × a group of ${I.group[i]}`;
   else out.sum = 'its mood';

@@ -62,7 +62,7 @@ const CROWD = { car: 14, walker: 10, truck: 4 };
 function trips(b) {
   const cs = cells(b), out = [], left = { ...CROWD };
   const add = (kind, D, to, seed) => { if (to && left[kind]-- > 0) out.push({ kind, path: route(b, D, to.i), seed }); };
-  for (const c of cs.filter(c => c.t === 'home' || c.t === 'ind').sort((a, z) => a.i * 37 % 64 - z.i * 37 % 64)) { // mixed order, so a full city is busy all over
+  for (const c of cs.filter(c => isHome(c) || c.t === 'ind').sort((a, z) => a.i * 37 % 64 - z.i * 37 % 64)) { // mixed order, so a full city is busy all over
     const D = drive(b, c.i), near = types => cs.filter(o => o.i !== c.i && types.includes(o.t) && o.i in D).sort((a, z) => D[a.i] - D[z.i])[0];
     const shop = near(['shop']);
     if (c.t === 'ind') { add('truck', D, shop, c.i); continue; }

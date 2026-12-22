@@ -15,7 +15,7 @@ const TYPES = {
   clinic: { name: 'Clinic', note: 'Every home needs a road to it.', civic: 1 },
   bakery: { name: 'Bakery', note: 'Homes love it. Please keep it away from smells.', civic: 1 },
   fire: { name: 'Fire station', note: 'Homes within 2 tiles feel safer.', civic: 1 },
-  retire: { name: 'Quiet Pines', note: 'Retirement home. The name is a request.', civic: 1 },
+  retire: { name: 'Quiet Pines', note: 'Retirement home. Counts as a home. Hates noise.', civic: 1 },
   power: { name: 'Power plant', note: 'Every home needs a road to it. Smoggy next door.', civic: 1 },
   water: { name: 'Water tower', note: 'Every home needs a road to it. Keep it clean.', civic: 1 },
   sewage: { name: 'Sewage plant', note: 'Every home needs a road to it. Smells for 3 tiles.', civic: 1 },
@@ -32,6 +32,8 @@ const BOTHERED = {
   shop: ['smell', 'fumes'], water: ['smell', 'fumes']
 };
 const TOWNS = ['Mildew Falls', 'Port Compromise', 'Lower Zoning', 'Permit Springs', 'Cul-de-Sac City', 'New Regret', 'Bypass Hills', 'Little Variance'];
+// Quiet Pines looks different, but follows every rule for homes.
+const isHome = c => c.t === 'home' || c.t === 'retire';
 const JOBS = ['shop', 'ind', 'chem', 'power', 'stadium'];
 const UTILITIES = ['power', 'water', 'sewage', 'clinic'];
 const NEEDS = ['job', 'shop', ...UTILITIES]; // what every home wants to drive to
@@ -151,12 +153,12 @@ function moods(b) {
   const trouble = cs.filter(c => NUISANCE[c.t]), treats = cs.filter(c => LIKES[c.t]), water = cs.filter(c => c.t === 'river');
   for (const c of cs) {
     const by = BOTHERED[c.t]; if (!by) continue;
-    const why = []; let v = c.t === 'home' ? SETTINGS.moodStart.home : SETTINGS.moodStart.other;
+    const why = []; let v = isHome(c) ? SETTINGS.moodStart.home : SETTINGS.moodStart.other;
     const buffered = cs.some(p => p.t === 'park' && dist(p, c) === 1);
     if (water.some(w => dist(w, c) === 1)) { why.push(['river', SETTINGS.riverBonus]); v += SETTINGS.riverBonus; }
     const count = {};
     for (const g of treats) {
-      if (g.i === c.i || dist(g, c) > SETTINGS.likeReach || (c.t !== 'home' && g.t !== 'park')) continue;
+      if (g.i === c.i || dist(g, c) > SETTINGS.likeReach || (!isHome(c) && g.t !== 'park')) continue;
       count[g.t] = (count[g.t] || 0) + 1;
       if (count[g.t] > SETTINGS.likeMax) continue;
       why.push([g.t, LIKES[g.t]]); v += LIKES[g.t];
@@ -186,13 +188,13 @@ function drive(b, start) {
   return D;
 }
 
-// Groups of the same tile touching side by side: for each tile, how many are in its group.
+// Groups of homes, shops or factories touching side by side: for each tile, how many are in its group.
 function groups(cs) {
-  const size = {};
+  const size = {}, same = (p, q) => p.t === q.t || (isHome(p) && isHome(q));
   for (const c of cs) {
     if (c.i in size) continue;
     const g = [c]; size[c.i] = 1;
-    for (const p of g) for (const q of cs) if (!(q.i in size) && q.t === c.t && dist(p, q) === 1) { size[q.i] = 1; g.push(q); }
+    for (const p of g) for (const q of cs) if (!(q.i in size) && same(p, q) && dist(p, q) === 1) { size[q.i] = 1; g.push(q); }
     for (const p of g) size[p.i] = g.length;
   }
   return size;
@@ -201,8 +203,8 @@ const blockBonus = n => (SCORE.blocks.find(([least]) => n >= least) || [0, 1])[1
 
 // Judges a whole city. points holds what each tile earned; parts adds them up by kind.
 function inspect(b) {
-  const cs = cells(b), homes = cs.filter(c => c.t === 'home'), shops = cs.filter(c => c.t === 'shop');
-  const M = moods(b), group = groups(cs.filter(c => ['home', 'shop', 'ind'].includes(c.t)));
+  const cs = cells(b), homes = cs.filter(isHome), shops = cs.filter(c => c.t === 'shop');
+  const M = moods(b), group = groups(cs.filter(c => isHome(c) || c.t === 'shop' || c.t === 'ind'));
   const needs = {}, customers = {}, points = {}, cover = Object.fromEntries(UTILITIES.map(u => [u, 0]));
   let stranded = 0;
   for (const h of homes) {
@@ -215,7 +217,7 @@ function inspect(b) {
   const parts = { homes: 0, shops: 0, factories: 0, special: 0 };
   for (const c of cs) {
     const v = M[c.i] ? M[c.i].v : 0; let k, p;
-    if (c.t === 'home') { k = 'homes'; p = v * NEEDS.filter(n => needs[c.i][n]).length * blockBonus(group[c.i]); }
+    if (isHome(c)) { k = 'homes'; p = v * NEEDS.filter(n => needs[c.i][n]).length * blockBonus(group[c.i]); }
     else if (c.t === 'shop') { k = 'shops'; p = v * (customers[c.i] || 0); }
     else if (c.t === 'ind') { k = 'factories'; p = SCORE.factory * group[c.i]; }
     else if (M[c.i]) { k = 'special'; p = v; }
@@ -227,7 +229,7 @@ function inspect(b) {
   const incidents = [];
   for (const i in M) for (const [t, v, src] of M[i].why) if (v < 0) incidents.push({ src, dst: +i, from: t, to: b[i].t, harm: -v });
   const mv = Object.values(M).map(m => m.v), mood = mv.length ? mv.reduce((a, c) => a + c, 0) / mv.length : 0;
-  const biggest = cs.reduce((a, c) => group[c.i] > a.n ? { t: c.t, n: group[c.i] } : a, { t: 'home', n: 0 });
+  const biggest = cs.reduce((a, c) => group[c.i] > a.n ? { t: isHome(c) ? 'home' : c.t, n: group[c.i] } : a, { t: 'home', n: 0 });
   return {
     points, parts, total: Object.values(parts).reduce((a, x) => a + x, 0), moods: M, incidents, needs, customers, group,
     homes: homes.length, stranded, open, cover, biggest, shops: shops.length, mood: Math.round(mood),
@@ -251,4 +253,4 @@ function* rival(board, deck) {
   }
   return b;
 }
-if (typeof module !== 'undefined') module.exports = { N, DX, DY, SCORE, DECK_SIZE, NEEDS, TYPES, NUISANCE, LIKES, BOTHERED, UTILITIES, rng, rot, at, inside, dist, touches, fits, rotations, makeDeck, lots, deal, moods, drive, blockBonus, inspect, rival, cells };
+if (typeof module !== 'undefined') module.exports = { N, DX, DY, SCORE, DECK_SIZE, NEEDS, TYPES, NUISANCE, LIKES, BOTHERED, UTILITIES, isHome, rng, rot, at, inside, dist, touches, fits, rotations, makeDeck, lots, deal, moods, drive, blockBonus, inspect, rival, cells };
