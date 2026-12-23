@@ -93,7 +93,10 @@ function lots(b, e) {
   return out;
 }
 
-// The river: a spring on one edge, bends and bridges, then a lake.
+// The river: a spring, bends and bridges, then a lake. Every tile stays riverMargin squares from the walls.
+// Older seeds have no margin and start at a wall.
+const marginOf = seed => seed >= SETTINGS.SEEDS[0] && seed <= SETTINGS.SEEDS[1] ? SETTINGS.riverMargin : 0;
+const clear = (x, y, m) => Math.min(x, y, N - 1 - x, N - 1 - y) >= m;
 const RIVER = { straight: [2, 0, 2, 0], bridge: [2, 1, 2, 1], bend: [2, 2, 0, 0] };
 function riverStart(r) {
   const b = Array(N * N).fill(null), d = Math.floor(r() * 4), p = 2 + Math.floor(r() * (N - 4));
@@ -103,20 +106,28 @@ function riverStart(r) {
   const pieces = ['bridge', ...shuffle(['bend', 'bend', 'bend', 'straight', 'bridge', 'bend'], r)];
   return { b, head: { x: x + DX[d], y: y + DY[d], d }, pieces };
 }
+// A spring anywhere inside the margin, with its first step inside too.
+function innerStart(turn, m) {
+  const pick = n => Math.floor(turn() * n), b = Array(N * N).fill(null), e = [0, 0, 0, 0];
+  let x, y, d;
+  do { d = pick(4); x = m + pick(N - 2 * m); y = m + pick(N - 2 * m); } while (!clear(x + DX[d], y + DY[d], m));
+  e[d] = 2; b[y * N + x] = { t: 'river', k: 'spring', e, v: 1 };
+  return { b, head: { x: x + DX[d], y: y + DY[d], d } };
+}
 function lakeEdges(d) { const e = [0, 0, 0, 0]; e[(d + 2) % 4] = 2; return e; }
-function riverOptions(b, h, kind) {
+function riverOptions(b, h, kind, m) {
   return rotations(b, h.x, h.y, RIVER[kind]).filter(o => o.e[(h.d + 2) % 4] === 2).map(o => {
     const out = o.e.findIndex((k, i) => k === 2 && i !== (h.d + 2) % 4);
     return { ...o, next: { x: h.x + DX[out], y: h.y + DY[out], d: out } };
   }).filter(o => {
     const c = b.slice(); c[h.y * N + h.x] = { t: 'river', e: o.e };
-    return fits(c, o.next.x, o.next.y, lakeEdges(o.next.d));
+    return clear(o.next.x, o.next.y, m) && fits(c, o.next.x, o.next.y, lakeEdges(o.next.d));
   });
 }
 // Next piece that can be laid; a null kind means the river ends here in a lake.
-function riverDraw(b, h, pieces) {
+function riverDraw(b, h, pieces, m) {
   for (let i = 0; i < pieces.length; i++) {
-    const opts = riverOptions(b, h, pieces[i]);
+    const opts = riverOptions(b, h, pieces[i], m);
     if (opts.length) return { kind: pieces[i], opts, rest: pieces.filter((_, j) => j !== i) };
   }
   return { kind: null, opts: [{ e: lakeEdges(h.d) }], rest: [] };
@@ -125,12 +136,13 @@ function riverDraw(b, h, pieces) {
 // Lays the whole river for a seed. Turns use their own random stream, so they never affect the tile order.
 // A river can box itself in, so it retries until all 9 tiles fit.
 function buildRiver(start, seed) {
-  const turn = rng(seed ^ 0x51F7E4);
+  const turn = rng(seed ^ 0x51F7E4), m = marginOf(seed);
   let best = null;
   for (let tries = 0; tries < 200 && (!best || best.length < 9); tries++) {
-    const b = start.b.slice(); let { head, pieces } = start, length = 1, kind;
+    const from = m ? innerStart(turn, m) : start, b = from.b.slice();
+    let head = from.head, pieces = start.pieces, length = 1, kind;
     do {
-      const d = riverDraw(b, head, pieces), o = d.opts[Math.floor(turn() * d.opts.length)];
+      const d = riverDraw(b, head, pieces, m), o = d.opts[Math.floor(turn() * d.opts.length)];
       kind = d.kind; pieces = d.rest; length++;
       b[head.y * N + head.x] = { t: 'river', k: kind || 'lake', e: o.e, v: 1 };
       head = o.next;

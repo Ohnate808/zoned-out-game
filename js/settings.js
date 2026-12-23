@@ -3,6 +3,10 @@
 const SETTINGS = {
   version: 3, // raise this when a rule change means old saved games no longer make sense
   board: 8,
+  riverMargin: 2, // empty squares between the river and every wall
+  // New games pick a seed from here. Seeds outside it are from older games and keep their old river,
+  // which starts at a wall, so old challenge links still match.
+  SEEDS: [100000, 999999],
 
   // How many of each tile are in the deck of 40.
   TILES: {

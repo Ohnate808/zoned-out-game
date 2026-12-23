@@ -169,7 +169,7 @@ function render() {
 const save = () => store.set('game', S);
 
 // ---------- Controls ----------
-const anySeed = () => 1000 + Math.floor(Math.random() * 99000);
+const anySeed = () => { const [low, high] = SETTINGS.SEEDS; return low + Math.floor(Math.random() * (high - low + 1)); };
 let armed = null;
 const NAMES = { fresh: 'New game', 'f-new': 'New game' };
 const label_ = (id, text) => { ($(id).querySelector('span') || $(id)).textContent = text; };
