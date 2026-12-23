@@ -1,5 +1,5 @@
 // Zoned Out: the tile guide. How each tile scores, a good spot for it, and what to do with a bad one.
-if (typeof module !== 'undefined') Object.assign(globalThis, require('./logic.js'), require('./art.js'));
+if (typeof module !== 'undefined') Object.assign(globalThis, require('./logic.js'), require('./art.js'), require('./signs.js'));
 
 const GUIDE = (() => {
   const own = 'Its own mood.', like = t => `+${LIKES[t]} mood for homes within ${SETTINGS.likeReach} tiles.`;
@@ -74,15 +74,23 @@ const LOT = x => `<rect x="${x + 6}" y="6" width="88" height="88" rx="10" fill="
 const SUM = () => {
   const part = (n, word, picture = '') => `<span>${picture}<b>${n}</b>${word}</span>`;
   const icon = inside => `<svg viewBox="0 0 100 100" aria-hidden="true">${inside}</svg>`;
-  return `<div id="sum">${part(80, 'mood', icon(`<g transform="translate(50 48) scale(2.8) translate(-83 -17)">${face(80)}</g>`))}×${part(6, 'connections', icon(['clinic', 'water', 'power', 'sewage'].map((t, i) => `<g transform="translate(${i % 2 * 51} ${i > 1 ? 51 : 0}) scale(.49)">${R(0, 0, 100, 100, GROUND[t], 16)}${MARK[t]}</g>`).join('')))}×${part(2, 'group', icon(`<g transform="translate(4 26) scale(.48)">${drawMap('home:0101 home:0101', 0, 0, false)}</g>`))}=${part(960, 'points')}</div>`;
+  return `<div id="sum">${part(80, 'mood', icon(`<g transform="translate(50 48) scale(2.8) translate(-83 -17)">${face(80)}</g>`))}×${part(6, 'connections', `<svg class="six" viewBox="0 0 154 102" aria-hidden="true">${['shop', 'ind', 'clinic', 'power', 'water', 'sewage'].map((t, i) => `<g transform="translate(${i % 3 * 52} ${i > 2 ? 52 : 0}) scale(.5)">${drawMap(t + ':0000', 0, 0, false)}</g>`).join('')}</svg>`)}×${part(2, 'group', icon(`<g transform="translate(4 26) scale(.48)">${drawMap('home:0101 home:0101', 0, 0, false)}</g>`))}=${part(960, 'points')}</div>`;
 };
+// Four pictures with a caption of two or three words each. The third value describes the picture for screen readers.
+const small_ = (map, x, y, k, extra = '') => `<g transform="translate(${x} ${y}) scale(${k})">${drawMap(map, 0, 0, false)}${extra}</g>`;
+const boom = (text, x, y) => `<g transform="translate(${x} ${y}) scale(.5)">${BOOM}<text class="num" y="24" style="font-size:${text.length > 2 ? 62 : 84}px" fill="#17324d">${text}</text></g>`;
+// Numbers the home tiles, so it is plain that a tile counts once, not each house on it.
+const count_ = n => Array.from({ length: n }, (_, i) => `<g transform="translate(${i % 3 * 100} ${i > 2 ? 100 : 0})"><rect x="3" y="3" width="94" height="94" fill="none" stroke="#ffd53d" stroke-width="7"/><circle cx="50" cy="50" r="25" fill="#fff"/><text class="num" x="50" y="64" style="font-size:40px" fill="#17324d">${i + 1}</text></g>`).join('');
+const FIVE = 'home:0101 home:0101 home:0101 / home:0101 home:0101', far = NUISANCE.sewage[0] + 1;
 const HOWTO = [
-  ['Place your tile.', 'Tap a yellow square, turn it, press Place. Roads must line up.', () => scene(320, 100, drawMap('home:0101', 0, 0, false) + LOT(100) + `<g transform="translate(214 0) rotate(6 50 50)">${drawMap('shop:0101', 0, 0, false)}<rect width="100" height="100" fill="none" stroke="#e0a800" stroke-width="7"/></g>` + P('M150 50l30-24v14h34v20h-34v14z', '#fff', 'stroke="#17324d" stroke-width="5" stroke-linejoin="round"'))],
-  ['Connect homes by road', 'to a shop, job, clinic, power, water and sewage. A shop is also a job.', () => scene(300, 200, drawMap('power:0110 home:0111 water:0011 / clinic:1100 shop:1101 sewage:1001', 0, 0, false))],
-  ['Keep homes happy.', `Keep sewage, chemicals and landfill ${NUISANCE.sewage[0] + 1} tiles away. Parks help.`, () => scene(500, 212, drawMap('sewage:0101 home:0101') + badge('bad', 235, 50, 1.6) + drawMap('sewage:0101 ind:0101 ind:0101 park:0101 home:0101', 0, 112))],
-  ['Group home tiles.', '3 or 4 touching: ×1.5. 5 or more: ×2.', () => scene(500, 100, drawMap('home:0101 home:0101 home:0101 home:0101 home:0101', 0, 0, false) + `<rect width="500" height="100" fill="none" stroke="#e0a800" stroke-width="10"/><circle cx="250" cy="50" r="46" fill="#ffd84a" stroke="#17324d" stroke-width="5"/><text x="250" y="68" text-anchor="middle" font-size="52" font-weight="900" fill="#17324d">×2</text>`)]
+  ['Match the roads', 'Tap a yellow square, turn the tile until the roads line up, then press Place.', () => drawMap('home:0110 home:0101 / shop:1100 library:0001', 0, 0, false) + LOT(200)
+    + `<g class="slide"><g transform="translate(200 100)"><rect x="-4" y="5" width="110" height="108" rx="8" fill="#17324d40"/>${drawMap('home:0011', 0, 0, false)}<rect width="100" height="100" rx="4" fill="none" stroke="#ffd53d" stroke-width="9"/></g></g>`],
+  ['Connect homes', 'Homes earn more for each thing they can reach by road: a shop, a job, a clinic, power, water and sewage. A shop is also a job.', () => drawMap('power:0110 home:0111 water:0011 / clinic:1100 shop:1101 sewage:1001', 0, 0, false)],
+  ['Keep stink away', `Sewage, chemicals and landfill upset homes. Keep them ${far} tiles away, with a park or factories between.`, () => small_('sewage:0101 home:0101', 30, 0, 1.2, `<rect x="100" width="100" height="100" fill="#ff403a66"/><g transform="translate(100 0)"><g class="fume">${angry}</g></g>`)
+    + small_('sewage:0101 ind:0101 ind:0101 park:0101 home:0101', 0, 138, 0.6, `<g transform="translate(400 0)"><rect width="100" height="100" fill="#5fe07a66"/><g class="hop">${upArrow}</g></g>`)],
+  ['Group homes', '3 or 4 home tiles touching multiply their points by 1.5. 5 or more multiply by 2.', () => small_('home:0101 home:0101 home:0101', 0, 12, 0.6, count_(3)) + boom('×1.5', 245, 46) + small_(FIVE, 0, 80, 0.6, count_(5)) + boom('×2', 245, 150)]
 ];
-const helpHTML = () => `<p>Place all ${DECK_SIZE} tiles, even the awful ones, then see your score. Beat your best!</p><div id="steps">${HOWTO.map(([a, b, draw]) => `${draw()}<p><b>${a}</b> ${b}</p>`).join('')}</div><p><b>What one home tile earns:</b></p>${SUM()}<p><b>Other tiles score too.</b> Tap one to see how.</p>`;
+const helpHTML = () => `<p>Place all ${DECK_SIZE} tiles. Even the awful ones.</p><div id="steps">${HOWTO.map(([title, words, draw]) => `<figure><svg viewBox="-6 -6 312 212" role="img" aria-label="${words}">${draw()}</svg><figcaption>${title}</figcaption></figure>`).join('')}</div>${SUM()}`;
 
 // The whole guide as a page. `open` is the tile to start on, if any.
 function guideHTML(open) {

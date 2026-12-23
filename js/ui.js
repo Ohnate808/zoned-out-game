@@ -217,7 +217,7 @@ $('board').addEventListener('keydown', e => {
 });
 addEventListener('keydown', e => { if (!$('front').hidden || document.querySelector('dialog[open]') || e.target.closest('button')) return; if (e.key === 'r') rotate(); if (e.key === 'Enter' && !$('place').disabled) place(); });
 $('rotate').onclick = $('cur').onclick = rotate; $('place').onclick = place;
-$('fresh').onclick = () => sure('fresh', () => start(anySeed()));
+$('fresh').onclick = () => sure('fresh', () => { start(anySeed()); rules('Play'); });
 $('open').onclick = () => { disarm(); $('menu').showModal(); }; $('back').onclick = () => $('menu').close();
 function guide(t) {
   $('pages').innerHTML = guideHTML(t); $('menu').close(); $('guide').showModal(); $('guide').scrollTop = 0;
@@ -225,7 +225,9 @@ function guide(t) {
 }
 $('tiles').onclick = () => guide(); $('about').onclick = () => guide(cur().t); $('shut').onclick = () => $('guide').close();
 $('leave').onclick = () => { $('menu').close(); openFront(); };
-$('how').onclick = () => { $('menu').close(); $('help').showModal(); }; $('ok').onclick = () => { store.set('seen', 1); $('help').close(); };
+// The picture rules. They open with every new game, and from the menus.
+function rules(button = 'Got it') { $('ok').textContent = button; if (!$('help').open) $('help').showModal(); }
+$('how').onclick = () => { $('menu').close(); rules(); }; $('ok').onclick = () => { store.set('seen', 1); $('help').close(); };
 function showSound() {
   const word = Sound.muted ? 'off' : 'on', icon = glyph(Sound.muted ? 'hush' : 'loud');
   $('m-sound').innerHTML = `${icon}Sound ${word}`; $('f-sound').innerHTML = icon; $('f-sound').setAttribute('aria-label', `Sound ${word}`);
@@ -246,12 +248,12 @@ function show(front) {
   $('front').hidden = !front; document.querySelector('main').hidden = front;
   if (!front) $('town').innerHTML = ''; // stops its smoke while a game is on
 }
-// Leaves the landing page for the board, and redraws it so its traffic starts now. The first ever game opens with the quick rules.
-function play() { show(false); built = ''; render(); if (!store.get('seen')) $('help').showModal(); }
-$('f-go').onclick = play;
-$('f-new').onclick = () => sure('f-new', () => { start(anySeed()); play(); });
+// Leaves the landing page for the board, and redraws it so its traffic starts now. New games open with the picture rules, and so does anyone's first.
+function play(fresh) { show(false); built = ''; render(); if (fresh || !store.get('seen')) rules('Play'); }
+$('f-go').onclick = () => play();
+$('f-new').onclick = () => sure('f-new', () => { start(anySeed()); play(true); });
 $('f-duel').onclick = () => duel();
-$('f-how').onclick = () => $('help').showModal(); $('f-tiles').onclick = () => guide();
+$('f-how').onclick = () => rules(); $('f-tiles').onclick = () => guide();
 
 // ---------- Challenge a friend ----------
 // Sends the message with the phone's share sheet, or copies it where there is none, as inside Claude.
@@ -330,7 +332,7 @@ $('news').addEventListener('click', e => {
   const id = e.target.id;
   if (id === 'see') $('paper').close();
   if (id === 'again') { $('paper').close(); start(S.seed, S.vs); }
-  if (id === 'new2') { $('paper').close(); start(anySeed()); }
+  if (id === 'new2') { $('paper').close(); start(anySeed()); rules('Play'); }
   if (id === 'dare') { const { mine, headline } = newspaper(S); send(e.target, S.seed, mine, S.vs?.score, headline); }
 });
 const hot = window.claude?.hot;

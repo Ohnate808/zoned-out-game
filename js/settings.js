@@ -1,7 +1,7 @@
 // Zoned Out: every tuning number in one place. Change numbers here, then run: npm run simulate
 // Changing TILES or ROADS changes what every seed deals.
 const SETTINGS = {
-  release: 7, // the version number players see. Goes up with every launch; VERSIONS.md lists them all
+  release: 8, // the version number players see. Goes up with every launch; VERSIONS.md lists them all
   version: 3, // raise this when a rule change means old saved games no longer make sense
   board: 8,
   // New games pick a seed from the first row. Each row is [lowest seed, highest seed, empty squares between

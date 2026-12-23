@@ -20,6 +20,7 @@ const hand = i => `<g transform="${spotAt(i)}"><g class="point">${P('M44 40V84L3
 const ring = (n, make) => Array.from({ length: n }, (_, k) => make(Math.cos(k / n * 6.283), Math.sin(k / n * 6.283), k)).join('');
 const fly_ = (x, y, wait = 0) => `style="--x:${Math.round(x)}px;--y:${Math.round(y)}px;animation-delay:${wait}ms"`;
 const STAR = 'M0-15L4-5 15-4 7 4 9 15 0 9-9 15-7 4-15-4-4-5z';
+const BOOM = P('M0-100L22-66 58-82 60-42 100-36 76-2 100 34 60 42 56 82 22 66 0 100-22 66-58 82-60 42-100 34-76-2-100-36-60-42-56-82-22-66z', '#ffc91f', `stroke="${NAVY}" stroke-width="8" stroke-linejoin="round"`);
 // gain says what the turn earned. wait(i) is how long each tile holds back, so good news ripples outward.
 function burst(gain, stinks, wait) {
   const mid = i => `translate(${i % N * 100 + 50} ${Math.floor(i / N) * 100 + 50})`, out = [];
@@ -30,7 +31,7 @@ function burst(gain, stinks, wait) {
   if (gain.bonus) { // ×2, with a house and how many are touching, to say why
     const t = gain.bonus.tiles, x = t.reduce((a, i) => a + i % N, 0) / t.length * 100 + 50, y = t.reduce((a, i) => a + Math.floor(i / N), 0) / t.length * 100 + 50;
     out.push(t.map(i => `<rect class="glow" x="${i % N * 100 + 5}" y="${Math.floor(i / N) * 100 + 5}" width="90" height="90" rx="8"/>`).join(''));
-    out.push(`<g transform="translate(${Math.max(130, Math.min(670, x))} ${Math.max(110, Math.min(690, y))})"><g class="boom">${P('M0-100L22-66 58-82 60-42 100-36 76-2 100 34 60 42 56 82 22 66 0 100-22 66-58 82-60 42-100 34-76-2-100-36-60-42-56-82-22-66z', '#ffc91f', `stroke="${NAVY}" stroke-width="8" stroke-linejoin="round"`)}<text class="num" y="${gain.bonus.x === 2 ? 14 : 8}" style="font-size:${gain.bonus.x === 2 ? 84 : 62}px" fill="${NAVY}">×${gain.bonus.x}</text><g transform="translate(-36 14) scale(1.15)">${house(0, 0, ROOF[0], false)}</g><text class="num" x="24" y="50" style="font-size:38px" fill="${NAVY}">${t.length}</text></g></g>`);
+    out.push(`<g transform="translate(${Math.max(130, Math.min(670, x))} ${Math.max(110, Math.min(690, y))})"><g class="boom">${BOOM}<text class="num" y="${gain.bonus.x === 2 ? 14 : 8}" style="font-size:${gain.bonus.x === 2 ? 84 : 62}px" fill="${NAVY}">×${gain.bonus.x}</text><g transform="translate(-36 14) scale(1.15)">${house(0, 0, ROOF[0], false)}</g><text class="num" x="24" y="50" style="font-size:38px" fill="${NAVY}">${t.length}</text></g></g>`);
   }
   return out.join('');
 }
@@ -68,4 +69,4 @@ function tileCard(name, m, did, needs) {
   return `<span class="pics"><b class="who">${name}</b>${sum}${did ? `<b class="earned">${pts(did.points)}</b>` : ''}</span>${row ? `<span class="pics">${row}</span>` : ''}`
     + (needs.length ? `<span class="pics">${needs.map(([k, ok]) => `<i class="need ${ok ? 'yes' : 'no'}">${tilePic(k === 'Job' ? 'ind' : k.toLowerCase())}${ok ? OK_ : NO}</i>`).join('')}</span>` : '');
 }
-if (typeof module !== 'undefined') module.exports = { sign, culprit, noFit, hand, burst, hint, verdict, tileCard, NEAR };
+if (typeof module !== 'undefined') module.exports = { upArrow, angry, BOOM, sign, culprit, noFit, hand, burst, hint, verdict, tileCard, NEAR };
