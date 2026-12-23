@@ -42,7 +42,7 @@ function react(t) {
   if (!gain) return;
   const stinks = NUISANCE[t]?.[0] > 1, up = Object.values(gain.tiles).filter(d => d > 0).length, awful = stinks || gain.total < 0;
   $('fx').innerHTML = burst(gain, stinks, wait); clearTimeout(wipe); wipe = setTimeout(() => { $('fx').innerHTML = ''; }, 2600);
-  play_(stinks ? 'stink' : 'land');
+  play_('land');
   if (gain.bonus) play_('bonus'); else if (gain.total > 0) play_('gain', up); else if (gain.total < 0) play_('loss');
   if (awful) move('map', ['none', 'translate(-7px,3px)', 'translate(6px,-3px)', 'translate(-4px,2px)', 'translate(2px,0)', 'none'], 420);
   if (gain.total) move('score', ['none', gain.total > 0 ? 'scale(1.35)' : 'scale(.8)', 'none'], 500);
@@ -58,7 +58,7 @@ function tap(i) {
 function report() {
   const paper = newspaper(S);
   $('news').innerHTML = paper.html;
-  if (!$('paper').open) { $('paper').showModal(); play_(S.best && inspect(S.b).total > S.best ? 'best' : 'paper'); } $('paper').scrollTop = 0;
+  if (!$('paper').open) { $('paper').showModal(); if (S.best && inspect(S.b).total > S.best) play_('best'); } $('paper').scrollTop = 0;
   if (S.best && inspect(S.b).total > S.best) $('news').insertAdjacentHTML('beforeend', confetti());
 }
 
