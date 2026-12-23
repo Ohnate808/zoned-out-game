@@ -191,7 +191,7 @@ function render() {
 const save = () => store.set('game', S);
 
 // ---------- Controls ----------
-const anySeed = () => { const [low, high] = SETTINGS.SEEDS; return low + Math.floor(Math.random() * (high - low + 1)); };
+const anySeed = () => { const [low, high] = SETTINGS.SEEDS[0]; return low + Math.floor(Math.random() * (high - low + 1)); };
 let armed = null;
 const NAMES = { fresh: 'New game', 'f-new': 'New game' };
 const label_ = (id, text) => { ($(id).querySelector('span') || $(id)).textContent = text; };

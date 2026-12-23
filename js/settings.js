@@ -1,13 +1,13 @@
 // Zoned Out: every tuning number in one place. Change numbers here, then run: npm run simulate
 // Changing TILES or ROADS changes what every seed deals.
 const SETTINGS = {
-  release: 6, // the version number players see. Goes up with every launch; VERSIONS.md lists them all
+  release: 7, // the version number players see. Goes up with every launch; VERSIONS.md lists them all
   version: 3, // raise this when a rule change means old saved games no longer make sense
   board: 8,
-  riverMargin: 2, // empty squares between the river and every wall
-  // New games pick a seed from here. Seeds outside it are from older games and keep their old river,
-  // which starts at a wall, so old challenge links still match.
-  SEEDS: [100000, 999999],
+  // New games pick a seed from the first row. Each row is [lowest seed, highest seed, empty squares between
+  // the river and every wall]. Older seeds keep their old river, so old challenge links still match:
+  // to change the margin, add a new row at the top. Seeds in no row are the oldest, and start at a wall.
+  SEEDS: [[1000000, 9999999, 1], [100000, 999999, 2]],
 
   // How many of each tile are in the deck of 40.
   TILES: {

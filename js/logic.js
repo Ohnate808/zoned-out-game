@@ -93,9 +93,8 @@ function lots(b, e) {
   return out;
 }
 
-// The river: a spring, bends and bridges, then a lake. Every tile stays riverMargin squares from the walls.
-// Older seeds have no margin and start at a wall.
-const marginOf = seed => seed >= SETTINGS.SEEDS[0] && seed <= SETTINGS.SEEDS[1] ? SETTINGS.riverMargin : 0;
+// The river: a spring, bends and bridges, then a lake. SEEDS in settings says how far it stays from the walls.
+const marginOf = seed => (SETTINGS.SEEDS.find(([low, high]) => seed >= low && seed <= high) || [0, 0, 0])[2];
 const clear = (x, y, m) => Math.min(x, y, N - 1 - x, N - 1 - y) >= m;
 const RIVER = { straight: [2, 0, 2, 0], bridge: [2, 1, 2, 1], bend: [2, 2, 0, 0] };
 function riverStart(r) {
