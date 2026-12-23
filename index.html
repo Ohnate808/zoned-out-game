@@ -4,10 +4,10 @@
 <meta name="description" content="A tile-laying city builder where bad luck puts the sewage plant next to the bakery.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Old+Standard+TT:wght@400;700&family=UnifrakturCook:wght@700&display=swap">
-<link rel="stylesheet" href="css/style.css?v=7b7dc94d">
-<link rel="manifest" href="manifest.webmanifest?v=7b7dc94d">
-<link rel="apple-touch-icon" href="icons/icon-180.png?v=7b7dc94d">
-<link rel="icon" href="icons/icon-192.png?v=7b7dc94d">
+<link rel="stylesheet" href="css/style.css?v=828a2ac0">
+<link rel="manifest" href="manifest.webmanifest?v=828a2ac0">
+<link rel="apple-touch-icon" href="icons/icon-180.png?v=828a2ac0">
+<link rel="icon" href="icons/icon-192.png?v=828a2ac0">
 <meta name="theme-color" content="#2e97e5">
 <meta name="apple-mobile-web-app-title" content="Zoned Out">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -18,6 +18,7 @@
 <section id="front" hidden>
   <div id="brand"></div>
   <div id="town"></div>
+  <button id="f-sound" class="sound"></button>
   <nav id="choices">
     <button id="f-go" class="go"></button>
     <button id="f-new"><i data-icon="play"></i><span>New game</span></button>
@@ -44,6 +45,7 @@
     <svg id="tops" viewBox="0 0 800 800" aria-hidden="true"></svg>
     <svg id="fumes" viewBox="0 0 800 800" aria-hidden="true"></svg>
     <svg id="board" viewBox="0 0 800 800" role="group" aria-label="City board, 8 by 8 tiles" tabindex="0"></svg>
+    <svg id="fx" viewBox="0 0 800 800" aria-hidden="true"></svg>
   </div>
   <section id="tray">
     <div id="info">
@@ -56,22 +58,24 @@
 </main>
 
 <dialog id="paper" aria-label="City inspection"><div class="pad" id="news"></div></dialog>
-<dialog id="menu" aria-label="Menu"><div class="pad"><button id="how">Quick rules</button><button id="tiles">Tile guide</button><button id="fresh">New game</button><button id="leave">Main menu</button><button id="back" class="go">Back to my city</button></div></dialog>
+<dialog id="menu" aria-label="Menu"><div class="pad"><button id="how">Quick rules</button><button id="tiles">Tile guide</button><button id="fresh">New game</button><button id="m-sound" class="sound"></button><button id="leave">Main menu</button><button id="back" class="go">Back to my city</button><small id="release"></small></div></dialog>
 <dialog id="guide" aria-label="Tile guide"><div class="pad" id="pages"></div><button class="go shut" id="shut">Done</button></dialog>
 <dialog id="past" aria-label="My cities"><div class="pad" id="cities"></div><button class="go shut" id="past-shut">Done</button></dialog>
 <dialog id="duel" aria-label="Challenge a friend"><div class="pad" id="dare-box"></div></dialog>
 <dialog id="help" aria-labelledby="hh"><div class="pad"><h2 id="hh">Build the least terrible city</h2><div id="howto"></div>
 <button class="go" id="ok">Got it</button></div></dialog>
 
-<script src="js/settings.js?v=7b7dc94d"></script>
-<script src="js/logic.js?v=7b7dc94d"></script>
-<script src="js/game.js?v=7b7dc94d"></script>
-<script src="js/art.js?v=7b7dc94d"></script>
-<script src="js/logo.js?v=7b7dc94d"></script>
-<script src="js/life.js?v=7b7dc94d"></script>
-<script src="js/news.js?v=7b7dc94d"></script>
-<script src="js/challenge.js?v=7b7dc94d"></script>
-<script src="js/guide.js?v=7b7dc94d"></script>
-<script src="js/front.js?v=7b7dc94d"></script>
-<script src="js/ui.js?v=7b7dc94d"></script>
+<script src="js/settings.js?v=828a2ac0"></script>
+<script src="js/logic.js?v=828a2ac0"></script>
+<script src="js/game.js?v=828a2ac0"></script>
+<script src="js/art.js?v=828a2ac0"></script>
+<script src="js/logo.js?v=828a2ac0"></script>
+<script src="js/life.js?v=828a2ac0"></script>
+<script src="js/news.js?v=828a2ac0"></script>
+<script src="js/challenge.js?v=828a2ac0"></script>
+<script src="js/guide.js?v=828a2ac0"></script>
+<script src="js/front.js?v=828a2ac0"></script>
+<script src="js/signs.js?v=828a2ac0"></script>
+<script src="js/sound.js?v=828a2ac0"></script>
+<script src="js/ui.js?v=828a2ac0"></script>
 </body></html>

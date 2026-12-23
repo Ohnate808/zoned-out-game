@@ -1,6 +1,7 @@
 // Zoned Out: every tuning number in one place. Change numbers here, then run: npm run simulate
 // Changing TILES or ROADS changes what every seed deals.
 const SETTINGS = {
+  release: 6, // the version number players see. Goes up with every launch; VERSIONS.md lists them all
   version: 3, // raise this when a rule change means old saved games no longer make sense
   board: 8,
   riverMargin: 2, // empty squares between the river and every wall

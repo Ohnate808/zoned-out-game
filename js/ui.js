@@ -10,7 +10,7 @@ function place() {
   if (S.done) return report();
   // A quick second tap on Place must not throw away the next tile when it happens to fit nowhere.
   if (isStuck() && tooSoon()) return;
-  if (placeTile()) after();
+  const t = cur().t; if (placeTile()) { after(); react(t); }
 }
 let lastTurn = 0;
 const tooSoon = () => Date.now() - lastTurn < 500;
@@ -33,12 +33,32 @@ function findPar() {
   const step = () => { if (me !== job) return; const q = g.next(); if (q.done) { S.par = inspect(q.value).total; save(); } else setTimeout(step, 30); };
   setTimeout(step, 200);
 }
-function rotate() { if (rotateTile()) render(); }
-function tap(i) { if (tapCell(i)) render(); }
+// The pay-off for a turn: the tile's own thud, then everyone's reaction. Good news ripples out from the new tile.
+const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+const wait = i => 60 + 70 * Math.min(8, dist({ x: i % N, y: Math.floor(i / N) }, { x: gain.at % N, y: Math.floor(gain.at / N) }));
+const move = (id, frames, ms) => { if (!calm() && $(id).animate) $(id).animate(frames.map(transform => ({ transform })), { duration: ms, easing: 'ease-out' }); };
+let wipe = 0;
+function react(t) {
+  if (!gain) return;
+  const stinks = NUISANCE[t]?.[0] > 1, up = Object.values(gain.tiles).filter(d => d > 0).length, awful = stinks || gain.total < 0;
+  $('fx').innerHTML = burst(gain, stinks, wait); clearTimeout(wipe); wipe = setTimeout(() => { $('fx').innerHTML = ''; }, 2600);
+  play_(stinks ? 'stink' : 'land');
+  if (gain.bonus) play_('bonus'); else if (gain.total > 0) play_('gain', up); else if (gain.total < 0) play_('loss');
+  if (awful) move('map', ['none', 'translate(-7px,3px)', 'translate(6px,-3px)', 'translate(-4px,2px)', 'translate(2px,0)', 'none'], 420);
+  if (gain.total) move('score', ['none', gain.total > 0 ? 'scale(1.35)' : 'scale(.8)', 'none'], 500);
+}
+function rotate() { const one = ghost && ghost.r.length < 2; if (rotateTile()) { play_(one ? 'nope' : 'turn'); render(); } }
+function tap(i) {
+  const turning = ghost && ghost.y * N + ghost.x === i;
+  if (tapCell(i)) { play_(turning ? ghost.r.length < 2 ? 'nope' : 'turn' : 'pick'); $('fx').innerHTML = ''; return render(); }
+  if (S.done || S.b[i]) return;
+  // The tile can't go here: a big red cross.
+  play_('nope'); $('fx').innerHTML = noFit(i); clearTimeout(wipe); wipe = setTimeout(() => { $('fx').innerHTML = ''; }, 800);
+}
 function report() {
   const paper = newspaper(S);
   $('news').innerHTML = paper.html;
-  if (!$('paper').open) $('paper').showModal(); $('paper').scrollTop = 0;
+  if (!$('paper').open) { $('paper').showModal(); play_(S.best && inspect(S.b).total > S.best ? 'best' : 'paper'); } $('paper').scrollTop = 0;
   if (S.best && inspect(S.b).total > S.best) $('news').insertAdjacentHTML('beforeend', confetti());
 }
 
@@ -46,6 +66,7 @@ function report() {
 const confetti = () => `<div class="confetti" aria-hidden="true">${Array.from({ length: 36 }, (_, i) => `<i style="left:${i * 37 % 100}%;background:${['#ff5a4e', '#ffc91f', '#38c95a', '#4b9df0', '#ef5f97'][i % 5]};animation-delay:${(i * 13 % 20) / 14}s"></i>`).join('')}</div>`;
 
 // ---------- Drawing ----------
+// What the tile being tried out would do: in pictures, and in words for screen readers.
 function effects() {
   const i = ghost.y * N + ghost.x, a = moods(S.b), nb = S.b.slice(); nb[i] = ghostTile();
   const b = moods(nb), up = {}, down = {};
@@ -56,7 +77,7 @@ function effects() {
   if (b[i]) { const bad = [...new Set(b[i].why.filter(w => w[1] < 0).map(w => 'the ' + label(w[0])))]; if (bad.length) out.push(`<span class="b">Bothered by ${list(bad)}.</span>`); }
   if (Object.keys(up).length) out.push(`<span class="g">Pleases ${names(up)}.</span>`);
   if (!out.length) out.push(b[i] ? `Mood here: ${b[i].v} out of 100.` : 'Nobody minds.');
-  return out.join(' ');
+  return `<span class="sr">${out.join(' ')}</span>${verdict(b[i] ? b[i].v : null, b[i] ? [...new Set(b[i].why.filter(w => w[1] < 0).map(w => w[0]))] : [], up, down)}`;
 }
 // Score view: outline a tile and show its points, or dim it if it plays no part.
 function mark(i, kind, points) {
@@ -64,9 +85,12 @@ function mark(i, kind, points) {
   if (!kind) return `<rect ${at} width="100" height="100" fill="#17324d" opacity=".62"/>`;
   return `<g ${at}><rect x="4" y="4" width="92" height="92" rx="6" fill="none" stroke="${MARKS[kind][0]}" stroke-width="8"/><rect x="8" y="31" width="84" height="38" rx="12" fill="#17324d"/><text class="num" x="50" y="61" fill="${MARKS[kind][0]}">${pts(points)}</text></g>`;
 }
-// Points floating up from every tile that the last turn changed.
+// Points floating up from every tile that the last turn changed, once any angry face or bonus burst has cleared.
 function pops() {
-  return Object.entries(gain ? gain.tiles : {}).map(([i, d]) => `<text class="num pop" x="${i % N * 100 + 50}" y="${Math.floor(i / N) * 100 + 62}" fill="${d > 0 ? '#fff' : '#ffb0a3'}">${d > 0 ? '+' : '−'}${pts(Math.abs(d))}</text>`).join('');
+  return Object.entries(gain ? gain.tiles : {}).map(([i, d]) => {
+    const text = (d > 0 ? '+' : '−') + pts(Math.abs(d)), size = Math.min(58, 38 + Math.abs(d) / 12, 205 / text.length), half = text.length * size * 0.31;
+    return `<text class="num pop" style="font-size:${size.toFixed(0)}px;animation-delay:${wait(i) + (gain.bonus ? 1300 : d < 0 ? 650 : 0)}ms" x="${Math.max(half, Math.min(800 - half, i % N * 100 + 50)).toFixed(0)}" y="${Math.floor(i / N) * 100 + 66}" fill="${d > 0 ? '#fff' : '#ffb0a3'}">${text}</text>`;
+  }).join('');
 }
 // Counts the big score up or down to its new value.
 let shown = null, count = 0;
@@ -85,12 +109,11 @@ function reach(t) {
   }
   return out.join('');
 }
-// Faces, and an arrow on each one that the tile being tried out would change.
+// A small face on every building. Anyone the tile being tried out would change gets a big sign instead.
 function faces(now, next) {
   return Object.keys(next).map(i => {
     const x = i % N * 100, y = Math.floor(i / N) * 100, d = now[i] ? next[i].v - now[i].v : 0;
-    const arrow = d ? `<path d="${d > 0 ? 'M84 34l13 17H71z' : 'M84 53L71 36h26z'}" fill="${d > 0 ? '#5fdc6a' : '#ff5f57'}" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>` : '';
-    return `<g transform="translate(${x} ${y})">${face(next[i].v)}${arrow}</g>`;
+    return d ? sign(+i, d) : `<g transform="translate(${x} ${y})">${face(next[i].v)}</g>`;
   }).join('');
 }
 // The city and its moving layer are only redrawn when a tile is placed, so tapping around never restarts the smoke.
@@ -116,17 +139,18 @@ function render() {
   let next = M;
   if (ghost && !view) { const nb = S.b.slice(); nb[ghost.y * N + ghost.x] = ghostTile(); next = moods(nb); h.push(`<g pointer-events="none">${reach(cur().t)}</g>`); }
   const spot = ghost && next[ghost.y * N + ghost.x];
-  h.push(`<g pointer-events="none">${faces(M, next)}</g>`);
+  h.push(`<g pointer-events="none">${faces(M, next)}${spot ? [...new Set(spot.why.filter(w => w[1] < 0).map(w => w[2]))].map(culprit).join('') : ''}</g>`);
   if (!S.done && !view) for (const l of lots(S.b, cur().e)) if (!ghost || l.x !== ghost.x || l.y !== ghost.y)
     h.push(`<rect class="${ghost ? '' : 'lot'}" data-c="${l.y * N + l.x}" x="${l.x * 100 + 9}" y="${l.y * 100 + 9}" width="82" height="82" rx="10" fill="#ffe14d${ghost ? '1c' : '4d'}" stroke="#ffe14d" stroke-width="4" stroke-dasharray="12 9" ${ghost ? 'stroke-opacity=".5"' : ''}/>`);
   if (look !== null) h.push(`<rect data-c="${look}" x="${look % N * 100 + 3}" y="${Math.floor(look / N) * 100 + 3}" width="94" height="94" rx="6" fill="none" stroke="#fff" stroke-width="7"/>`);
-  if (ghost) h.push(`<g data-c="${ghost.y * N + ghost.x}" transform="translate(${ghost.x * 100} ${ghost.y * 100})"><rect x="-3" y="5" width="112" height="112" rx="6" fill="#0006"/>${art(ghostTile())}${spot ? face(spot.v) : ''}<rect x="-3" y="-3" width="106" height="106" rx="5" fill="none" stroke="#ffe14d" stroke-width="9"/></g>`);
+  if (ghost) h.push(`<g data-c="${ghost.y * N + ghost.x}" transform="translate(${ghost.x * 100} ${ghost.y * 100})"><rect x="-3" y="5" width="112" height="112" rx="6" fill="#0006"/>${art(ghostTile())}${spot ? `<g transform="translate(-67 -5) scale(1.7)">${face(spot.v)}</g>` : ''}<rect x="-3" y="-3" width="106" height="106" rx="5" fill="none" stroke="#ffe14d" stroke-width="9"/></g>`);
   const V = view && scoreView(view, S.b);
   if (V) {
     const kind = {}; for (const k of ['good', 'mid', 'bad']) for (const i of V[k]) kind[i] = k;
     const over = S.b.map((c, i) => c ? mark(i, kind[i], points[i]) : '').join('');
     h.splice(ghost ? h.length - 1 : h.length, 0, over); // keep the tile being tried out on top
   }
+  if (!S.i && !ghost && !view && look === null) { const l = lots(S.b, cur().e)[0]; if (l) h.push(`<g pointer-events="none">${hand(l.y * N + l.x)}</g>`); }
   if (gain && !ghost && !view && look === null) h.push(`<g pointer-events="none">${pops()}</g>`);
   $('board').innerHTML = h.join('');
 
@@ -136,31 +160,29 @@ function render() {
   if (!S.done) {
     $('cur').innerHTML = pic(ghost ? ghostTile() : t);
     $('name').textContent = TYPES[t.t].name;
-    $('note').textContent = TYPES[t.t].note;
+    $('note').innerHTML = hint(t.t);
     const nx = S.deck.slice(S.i + 1, S.i + 3);
     $('next').innerHTML = nx.length ? `<span>Next</span><div>${nx.map(pic).join('')}</div>` : '';
   }
   // tell covers the hand and the message below it, so long explanations never move the buttons.
   let say = '', tell = '';
   if (S.done) tell = `<b>${S.town} is finished.</b> Tap Homes, Shops, Factories or Special to see what each tile earned.`;
-  else if (stuck) say = 'This tile fits nowhere, so you can skip it.';
+  else if (stuck) say = 'Fits nowhere! Skip it.';
   else if (ghost) say = effects();
-  else if (NUISANCE[t.t]?.[0] > 1) say = 'This one stinks! Tap its name for ideas.';
-  else say = 'Tap a yellow lot to try the tile there.';
-  if (gain && gain.total && !stuck && !ghost && !S.done) say = `<b class="${gain.total > 0 ? 'g' : 'b'}">${gain.total > 0 ? '+' : '−'}${pts(Math.abs(gain.total))} points.</b> ` + say;
+  else if (!S.i) say = 'Tap a yellow square.';
+  else if (gain && gain.total) say = `<b class="turn ${gain.total > 0 ? 'g' : 'b'}">${gain.total > 0 ? '+' : '−'}${pts(Math.abs(gain.total))}</b>`;
   if (look !== null) {
     const c = S.b[look], m = M[look];
     const did = tileReport(S.b, look);
-    tell = `<b>${TYPES[c.t].name}${m ? ', mood ' + m.v : ''}.</b> ` + (m && m.why.length ? m.why.slice().sort((a, b) => a[1] - b[1]).map(w => `<span class="${w[1] < 0 ? 'b' : 'g'}">${TYPES[w[0]].name} ${w[1] > 0 ? '+' : '−'}${Math.abs(w[1])}</span>`).join(', ') + (m.buffered && m.why.some(w => w[1] < 0) ? ' (halved by a park)' : '') : TYPES[c.t].note);
-    if (did) tell += `<br><b>${pts(did.points)} points:</b> ${did.sum}`;
-    if (did && did.needs.length) tell += '<br>' + did.needs.map(([k, ok]) => `<span class="${ok ? 'g' : 'b'} keep">${k} ${ok ? '✓' : '✗'}</span>`).join('&ensp; ');
+    const words = [m && `mood ${m.v}`, did && `${did.points} points: ${did.sum}`, did && did.needs.length && did.needs.map(([k, ok]) => `${k} ${ok ? 'yes' : 'no'}`).join(', ')].filter(Boolean).join('. ');
+    tell = `<span class="sr">${TYPES[c.t].name}. ${words || TYPES[c.t].note}</span>${tileCard(TYPES[c.t].name, m, did, did ? did.needs : [])}${did ? '' : c.t === 'river' ? TYPES.river.note : hint(c.t)}`;
   }
   if (V) tell = V.text;
   $('say').innerHTML = say; $('tell').innerHTML = tell; $('info').className = tell ? 'full' : '';
   $('place').textContent = S.done ? 'Read the paper' : stuck ? 'Skip this tile' : 'Place tile';
   $('place').disabled = !S.done && !stuck && !ghost;
   $('rotate').disabled = S.done || (ghost && ghost.r.length < 2);
-  $('rotate').innerHTML = ghost && ghost.r.length < 2 ? 'Fits one way' : glyph('turn') + 'Rotate';
+  $('rotate').innerHTML = glyph('turn') + 'Rotate';
   for (const k in parts) { $('v-' + k).setAttribute('aria-pressed', view === k); $('v-' + k).lastElementChild.textContent = pts(parts[k]); }
   showScore(total); const best = store.get('best') || 0;
   $('best').textContent = best ? (total > best ? 'New best!' : 'Best ' + pts(best)) : '';
@@ -204,6 +226,11 @@ function guide(t) {
 $('tiles').onclick = () => guide(); $('about').onclick = () => guide(cur().t); $('shut').onclick = () => $('guide').close();
 $('leave').onclick = () => { $('menu').close(); openFront(); };
 $('how').onclick = () => { $('menu').close(); $('help').showModal(); }; $('ok').onclick = () => { store.set('seen', 1); $('help').close(); };
+function showSound() {
+  const word = Sound.muted ? 'off' : 'on', icon = glyph(Sound.muted ? 'hush' : 'loud');
+  $('m-sound').innerHTML = `${icon}Sound ${word}`; $('f-sound').innerHTML = icon; $('f-sound').setAttribute('aria-label', `Sound ${word}`);
+}
+$('m-sound').onclick = $('f-sound').onclick = () => { Sound.muted = !Sound.muted; store.set('mute', Sound.muted); showSound(); play_('gain', 3); };
 
 // ---------- Landing page ----------
 function openFront() {
@@ -309,6 +336,7 @@ $('news').addEventListener('click', e => {
 const hot = window.claude?.hot;
 hot?.snapshot(() => ({ S }));
 function boot(d) {
+  Sound.muted = !!store.get('mute'); showSound(); $('release').textContent = `Version ${SETTINGS.release}`;
   $('howto').innerHTML = helpHTML(); $('brand').innerHTML = logo();
   for (const el of document.querySelectorAll('[data-icon]')) el.outerHTML = glyph(el.dataset.icon);
   const old = d?.S || store.get('game');

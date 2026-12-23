@@ -35,9 +35,11 @@ const GLYPH = {
   rules: () => small(36, P('M18 9Q11 4 3 7V30Q11 27 18 31Q25 27 33 30V7Q25 4 18 9z', '#fff', `stroke="${NAVY}" stroke-width="2.2" stroke-linejoin="round"`) + LINE('M18 9V31', NAVY, 2) + LINE('M7 13q4-1 7 1M7 19q4-1 7 1M22 14q3-2 7-1M22 20q3-2 7-1', '#4b9df0', 2.2)),
   past: () => small(36, LINE('M9 7H4Q4 17 12 18M27 7h5Q32 17 24 18', '#e09a12', 3) + P('M9 3H27V13Q27 23 18 23T9 13z', '#ffc91f') + P('M9 3h8v20Q9 22 9 13z', '#ffe06b') + R(16, 22, 4, 6, '#e09a12') + R(10, 27, 16, 6, '#8a5236', 2)),
   turn: () => small(24, LINE('M19.5 12a7.5 7.5 0 1 1-2.6-5.7', 'currentColor', 3) + P('M20.5 1.500v7.500h-7.500z', 'currentColor')),
+  loud: () => small(24, P('M3 9H7L12 4.500V19.500L7 15H3z', 'currentColor') + LINE('M15.5 9q2 3 0 6M18.5 6.500q4 5.500 0 11', 'currentColor', 2.2)),
+  hush: () => small(24, P('M3 9H7L12 4.500V19.500L7 15H3z', 'currentColor') + LINE('M16 9.500l5 5M21 9.500l-5 5', 'currentColor', 2.2)),
   menu: () => small(24, LINE('M4 6H20M4 12H20M4 18H20', 'currentColor', 3)),
   play: () => small(24, P('M7 4.500Q7 2 9.3 3.300L20 10Q22.5 12 20 14L9.3 20.700Q7 22 7 19.500z', 'currentColor'))
 };
 const glyph = k => GLYPH[k]();
 
-if (typeof module !== 'undefined') module.exports = { logo, icon, ICONS, glyph };
+if (typeof module !== 'undefined') module.exports = { NAVY, logo, icon, ICONS, glyph };

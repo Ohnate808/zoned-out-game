@@ -5,7 +5,8 @@ if (typeof module !== 'undefined') Object.assign(globalThis, require('./logic.js
 // S is the saved game: board, deck and so on. In a challenge, S.vs is { score }: the friend's score, or null until they play.
 // ghost is the tile being tried out, look is the placed tile being inspected.
 // view is the score bar being explained on the board: homes, shops, factories or special.
-// gain is what the last turn earned: { total, tiles: { square: points } }, so the screen can show it.
+// gain is what the last turn earned: { at, total, tiles: { square: points }, bonus }, so the screen can show it.
+// bonus is set when a group of homes just grew big enough to multiply: { x: 1.5 or 2, tiles: [squares] }.
 let S, ghost = null, look = null, view = null, gain = null;
 
 function newGame(seed, vs = null) {
@@ -38,8 +39,16 @@ function placeTile() {
   S.b[ghost.y * N + ghost.x] = ghostTile();
   const now = inspect(S.b), tiles = {};
   for (const i in now.points) { const d = now.points[i] - (before.points[i] || 0); if (d) tiles[i] = d; }
-  gain = { at: ghost.y * N + ghost.x, total: now.total - before.total, tiles };
+  const at = ghost.y * N + ghost.x;
+  gain = { at, total: now.total - before.total, tiles, bonus: newBonus(at, before.group, now.group) };
   return endTurn();
+}
+function newBonus(at, before, now) {
+  if (!isHome(S.b[at])) return null;
+  const all = cells(S.b).filter(isHome), team = [all.find(c => c.i === at)];
+  for (const p of team) for (const q of all) if (!team.includes(q) && dist(p, q) === 1) team.push(q);
+  const x = blockBonus(now[at]), was = Math.max(1, ...team.filter(c => c.i !== at).map(c => blockBonus(before[c.i])));
+  return x > was ? { x, tiles: team.map(c => c.i) } : null;
 }
 function rotateTile() {
   if (S.done) return false;
@@ -99,14 +108,15 @@ function scoreView(k, b) {
 function tileReport(b, i) {
   const I = inspect(b), t = b[i].t, v = I.moods[i] && I.moods[i].v;
   if (!(i in I.points)) return null;
-  const out = { points: I.points[i], sum: '', needs: [] };
+  const out = { points: I.points[i], sum: '', math: [], needs: [] };
   if (isHome(b[i])) {
     out.needs = NEEDS.map(n => [n[0].toUpperCase() + n.slice(1), I.needs[i][n]]);
     const x = blockBonus(I.group[i]);
+    out.math = [['mood', v], ['road', out.needs.filter(n => n[1]).length], ...(x > 1 ? [['group', x]] : [])];
     out.sum = `mood ${v} × ${out.needs.filter(n => n[1]).length} connections${x > 1 ? ` × ${x} (group of ${I.group[i]})` : ''}`;
-  } else if (t === 'shop') out.sum = `mood ${v} × ${several(I.customers[i] || 0, 'home', 'homes')} close by road`;
-  else if (t === 'ind') out.sum = `${SCORE.factory} × a group of ${I.group[i]}`;
-  else out.sum = 'its mood';
+  } else if (t === 'shop') { out.sum = `mood ${v} × ${several(I.customers[i] || 0, 'home', 'homes')} close by road`; out.math = [['mood', v], ['home', I.customers[i] || 0]]; }
+  else if (t === 'ind') { out.sum = `${SCORE.factory} × a group of ${I.group[i]}`; out.math = [['each', SCORE.factory], ['ind', I.group[i]]]; }
+  else { out.sum = 'its mood'; out.math = [['mood', v]]; }
   return out;
 }
 

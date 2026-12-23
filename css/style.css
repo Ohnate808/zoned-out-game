@@ -37,7 +37,7 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);m
 #hand{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:10px;min-height:58px;align-items:center}
 #cur{padding:0;width:58px;height:58px;min-height:0;border-radius:12px;overflow:hidden;background:none;box-shadow:0 3px 0 var(--lip)}
 #about{display:block;padding:0;min-height:56px;background:none;box-shadow:none;text-align:left;font-weight:500;border-radius:6px}
-#name{font-size:20px;font-weight:700;line-height:1.1}
+#name{font-size:20px;font-weight:700;line-height:1.1;letter-spacing:-.01em}#about{white-space:nowrap}
 #q{display:inline-block;width:20px;height:20px;margin-left:7px;border-radius:50%;background:var(--blue);color:#fff;font-size:14px;font-weight:700;line-height:20px;text-align:center;vertical-align:2px}
 #note{display:block;font-size:14px;line-height:1.2;color:var(--soft)}
 #next{display:flex;gap:4px;font-size:13px;line-height:1.1;color:var(--soft);flex-direction:column;align-items:center}
@@ -50,12 +50,35 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);m
 #place{background:var(--go);color:#fff;box-shadow:0 4px 0 var(--go-dark)}#place:disabled{background:#d3e2ee;color:#5a7189;box-shadow:0 4px 0 var(--lip)}#rotate:disabled{color:#5a7189}
 #place:not(:disabled){animation:ready .3s ease-out}@keyframes ready{50%{transform:scale(1.04)}}
 .num{font:700 30px Fredoka,Arial,sans-serif;text-anchor:middle}
-.pop{font-size:42px;stroke:#17324d;stroke-width:10;paint-order:stroke;stroke-linejoin:round;opacity:0;animation:pop 1.7s ease-out}@keyframes pop{0%{opacity:0;transform:translateY(24px)}15%,65%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-34px)}}
+.pop{stroke:#17324d;stroke-width:12;paint-order:stroke;stroke-linejoin:round;opacity:0;transform-box:fill-box;transform-origin:center;animation:pop 1.8s ease-out}@keyframes pop{0%{opacity:0;transform:translateY(24px) scale(.3)}12%{opacity:1;transform:scale(1.3)}20%,68%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-40px)}}
 /* Medium and tall phones get pictures on the score buttons and a progress bar */
 @media(min-height:640px) and (max-width:859px){main{--rest:298px}header{row-gap:5px;padding:7px 8px 6px 12px}#open{grid-row:1;height:38px;min-height:0}#track{display:block}#meters{grid-column:1/-1}#meters .ic{display:block}#meters button{grid-template-columns:auto auto}#score{font-size:28px}#say{font-size:15px;min-height:38px}}
-@media(min-height:710px) and (max-width:859px){main{--rest:352px;gap:10px}#hand{grid-template-columns:88px minmax(0,1fr) auto;min-height:92px}#cur{width:88px;height:88px;border-radius:16px}#name{font-size:22px}#next svg{width:44px;height:44px;border-radius:10px}.row button{min-height:54px;font-size:20px}}
+@media(min-height:710px) and (max-width:859px){main{--rest:352px;gap:10px}#hand{grid-template-columns:88px minmax(0,1fr) auto;min-height:92px}#cur{width:88px;height:88px;border-radius:16px}#name{font-size:20px}#next svg{width:44px;height:44px;border-radius:10px}.row button{min-height:54px;font-size:20px}}
 @media(min-width:860px){main{align-content:start;grid-template-columns:minmax(0,560px) minmax(300px,400px);column-gap:28px;justify-content:center;align-items:start;padding-top:20px}
 header{grid-column:1/-1;max-width:988px;padding:10px 12px 10px 20px;row-gap:8px}h1{position:static;width:auto;height:auto;clip-path:none;font-size:28px;font-weight:700;margin-right:12px}#track{display:block;grid-column:1}#meters{grid-column:1}#open{grid-row:1/4;width:56px;height:56px}#meters .ic{display:block;width:34px;height:34px}#meters button{grid-template-columns:auto auto;font-size:15px}#say{font-size:16px}#map{grid-row:2;max-width:min(560px,calc(100dvh - 170px))}#tray{gap:18px}#info{padding:16px;gap:14px}#cur{width:110px;height:110px}#hand{grid-template-columns:110px minmax(0,1fr)}#next{grid-column:1/-1;flex-direction:row}#next svg{width:54px;height:54px}.row button{min-height:56px}}
+
+/* Pictures instead of words on the card */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.pics{display:flex;align-items:center;gap:5px;font-size:14px;line-height:1}.pics svg{width:24px;height:24px;border-radius:6px;flex:none}
+.pics i{display:flex;align-items:center;gap:2px;font-style:normal}.pics em{font-style:normal;color:var(--soft)}
+.pics .no,.pics .yes{border-radius:12px;padding:2px 6px 2px 2px;background:#ffdcd8;color:var(--bad)}.pics .yes{background:#d3f4da;color:var(--good)}
+.pics.try{gap:7px;font-size:16px}.pics.try svg{width:30px;height:30px}
+#note .pics{gap:9px;margin-top:4px}#say{display:flex;align-items:center}.turn{font-size:26px;line-height:1;animation:ready .3s ease-out}
+#tell .pics{flex-wrap:wrap;margin-bottom:4px}#tell .who{font-size:17px}#tell .earned{margin-left:auto;font-size:22px}#tell .need{padding:2px;gap:0}#tell .need svg+svg{width:18px;height:18px;margin-left:-7px}
+.sound{display:flex;align-items:center;justify-content:center;gap:8px}#f-sound{z-index:1;align-self:flex-end;width:44px;padding:0;border-radius:50%;margin:-76px 12px 20px 0}
+#release{text-align:center;color:var(--soft);font-size:14px;margin-top:-2px}
+/* Big signs on the board, and the effects when a tile lands */
+#fx{pointer-events:none}
+.hop{animation:hop .6s ease-in-out infinite}@keyframes hop{50%{transform:translateY(-9px)}}
+.fume{animation:fume .28s linear infinite}@keyframes fume{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.throb{animation:p .6s ease-in-out infinite}
+.point{animation:point .9s ease-in-out infinite}@keyframes point{50%{transform:translateY(-16px)}}
+.stamp{transform-origin:50px 50px;animation:stamp .75s ease-out both}@keyframes stamp{0%{transform:scale(2);opacity:0}18%{transform:scale(.9);opacity:1}30%{transform:scale(1.05)}40%,75%{transform:none;opacity:1}100%{opacity:0}}
+.dust{opacity:0;animation:dust .75s cubic-bezier(.1,.7,.4,1)}@keyframes dust{0%{opacity:1;transform:none}60%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(.4)}}
+.flash{opacity:0;animation:flash 1s ease-out}@keyframes flash{0%,40%{opacity:.6}100%{opacity:0}}
+.huff{opacity:0;transform-origin:50px 50px;animation:huff .8s ease-out}@keyframes huff{0%{opacity:0;transform:scale(.2)}18%{opacity:1;transform:scale(1.25) rotate(-9deg)}34%{transform:scale(1.1) rotate(9deg)}50%{transform:scale(1.1) rotate(-6deg)}70%{opacity:1;transform:none}100%{opacity:0}}
+.glow{fill:#ffe14d55;stroke:#ffe14d;stroke-width:10;opacity:0;animation:glow 1.7s ease-out .25s}@keyframes glow{20%,70%{opacity:1}100%{opacity:0}}
+.boom{opacity:0;animation:boom 1.8s ease-out .3s}@keyframes boom{0%{opacity:0;transform:scale(.1) rotate(-40deg)}18%{opacity:1;transform:scale(1.35) rotate(6deg)}30%,75%{opacity:1;transform:none}100%{opacity:0;transform:scale(1.2) translateY(-30px)}}
 
 /* Things that move. Each layer is separate, so only the moving one is redrawn. */
 #map{--t:0}#town{--t:0}#life,#tops,#fumes{pointer-events:none;will-change:transform}
@@ -92,7 +115,7 @@ dialog::backdrop{background:#0d2a47b3}
 .pad p{margin:0 0 10px;line-height:1.4}
 #help h2{font-size:24px;margin-bottom:8px}#help .pad{padding:12px 18px 14px}
 #steps{display:grid;grid-template-columns:132px minmax(0,1fr);gap:7px 14px;align-items:center;margin-bottom:8px}#steps p{margin:0;line-height:1.3}#steps svg{width:100%}
-@media(max-height:639px){#tell{font-size:13px;line-height:1.25;padding:6px 10px}}
+@media(max-height:639px){#tell{font-size:13px;line-height:1.25;padding:6px 10px}#tell .pics{margin-bottom:3px}#name{font-size:18px}}
 /* The quick rules fit on one screen, even a small one */
 @media(max-height:700px){#help .pad{padding:9px 14px 12px;font-size:14px}#help h2{font-size:20px;margin-bottom:3px}#help .pad>p{line-height:1.2;margin-bottom:5px}#steps{grid-template-columns:104px minmax(0,1fr);gap:5px 11px;margin-bottom:5px}#steps p{line-height:1.2}#sum{padding:4px 10px;margin-bottom:5px}#sum svg{display:none}#sum b{font-size:17px}}
 #help button,#menu button{width:100%}
