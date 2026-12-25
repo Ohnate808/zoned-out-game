@@ -231,8 +231,13 @@ $('how').onclick = () => { $('menu').close(); rules(); }; $('ok').onclick = () =
 function showSound() {
   const word = Sound.muted ? 'off' : 'on', icon = glyph(Sound.muted ? 'hush' : 'loud');
   $('m-sound').innerHTML = `${icon}Sound ${word}`; $('f-sound').innerHTML = icon; $('f-sound').setAttribute('aria-label', `Sound ${word}`);
+  const quiet = Sound.muted || Music.off; $('m-music').innerHTML = `${glyph(quiet ? 'still' : 'note')}Music ${quiet ? 'off' : 'on'}`; $('m-music').disabled = Sound.muted;
 }
-$('m-sound').onclick = $('f-sound').onclick = () => { Sound.muted = !Sound.muted; store.set('mute', Sound.muted); showSound(); play_('gain', 3); };
+$('m-sound').onclick = $('f-sound').onclick = () => { Sound.muted = !Sound.muted; store.set('mute', Sound.muted); showSound(); play_('gain', 3); music(); };
+$('m-music').onclick = () => { Music.off = !Music.off; store.set('quiet', Music.off); showSound(); music(); };
+// Phones allow sound only after a tap, so the music starts on the first one. It pauses when the person leaves the game.
+document.addEventListener('click', () => { if (!Sound.muted && !Music.off) music(); });
+document.addEventListener('visibilitychange', () => { const c = Sound.ctx; if (c) (document.hidden ? c.suspend() : c.resume()).catch(() => {}); });
 
 // ---------- Landing page ----------
 function openFront() {
@@ -338,7 +343,7 @@ $('news').addEventListener('click', e => {
 const hot = window.claude?.hot;
 hot?.snapshot(() => ({ S }));
 function boot(d) {
-  Sound.muted = !!store.get('mute'); showSound(); $('release').textContent = `Version ${SETTINGS.release}`;
+  Sound.muted = !!store.get('mute'); Music.off = !!store.get('quiet'); showSound(); $('release').textContent = `Version ${SETTINGS.release}`;
   $('howto').innerHTML = helpHTML(); $('brand').innerHTML = logo();
   for (const el of document.querySelectorAll('[data-icon]')) el.outerHTML = glyph(el.dataset.icon);
   const old = d?.S || store.get('game');

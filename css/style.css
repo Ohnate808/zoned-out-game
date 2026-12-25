@@ -126,7 +126,7 @@ dialog::backdrop{background:#0d2a47b3}
 #guide details{border-top:1px solid var(--line)}#guide details>p{margin-bottom:8px}#guide details>svg,#guide p+svg{width:100%;margin:4px 0 16px}
 #guide ol{padding-left:22px;margin:0 0 14px}#guide li{margin-bottom:7px}
 .shut{position:sticky;display:block;width:calc(100% - 24px);min-height:50px;margin:0 12px 14px;bottom:14px;font-size:18px}.shut,.shut:active:not(:disabled){box-shadow:0 4px 0 var(--go-dark),0 8px 0 14px #fff}
-#menu{width:min(340px,calc(100% - 40px))}#menu .pad{display:grid;gap:12px;padding:18px 18px 22px}#menu button{min-height:52px;font-size:17px}#menu button:not(.go){background:var(--panel)}
+#menu{width:min(340px,calc(100% - 40px))}#menu .pad{display:grid;gap:12px;padding:18px 18px 22px}#menu button{min-height:52px;font-size:17px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}#menu button:not(.go){background:var(--panel)}
 .score{font-size:15px}
 .big{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:14px;line-height:1.3}.big b{font-size:44px;font-weight:700;line-height:1}
 .big strong{font-weight:600}.new{color:var(--bad)}

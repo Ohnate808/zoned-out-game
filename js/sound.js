@@ -40,19 +40,21 @@ const makeSound = (ctx, out) => {
     best: () => { for (const [t, f, len] of [[0, 523, 0.08], [0.1, 523, 0.08], [0.2, 523, 0.08], [0.3, 523, 0.17], [0.5, 415, 0.17], [0.7, 466, 0.17], [0.9, 523, 0.17], [1.05, 466, 0.08], [1.15, 523, 0.7]]) { chip(f, t, len, 0.22); chip(f * 1.5, t, len, 0.12); } }
   };
 };
-// play('land') makes a sound. Phones only allow sound after a tap, so it all starts on the first one.
-const Sound = { muted: false, ctx: null, all: null };
+// Phones only allow sound after a tap, so nothing is set up until the first one. Everything goes to out.
+const Sound = { muted: false, ctx: null, all: null, out: null };
+function wake() {
+  if (!Sound.ctx) {
+    const Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return false;
+    if (navigator.audioSession) navigator.audioSession.type = 'ambient'; // plays along with the person's own music
+    const ctx = Sound.ctx = new Ctx(), vol = ctx.createGain(); Sound.out = ctx.createDynamicsCompressor();
+    vol.gain.value = 0.9; vol.connect(Sound.out); Sound.out.connect(ctx.destination); Sound.all = makeSound(ctx, vol);
+  }
+  if (Sound.ctx.state !== 'running') Sound.ctx.resume();
+  return true;
+}
+// play_('land') makes a sound.
 function play_(name, ...how) {
   if (Sound.muted || typeof window === 'undefined') return;
-  try {
-    if (!Sound.ctx) {
-      const Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return;
-      if (navigator.audioSession) navigator.audioSession.type = 'ambient'; // plays along with the person's own music
-      const ctx = Sound.ctx = new Ctx(), vol = ctx.createGain(), limit = ctx.createDynamicsCompressor();
-      vol.gain.value = 0.9; vol.connect(limit); limit.connect(ctx.destination); Sound.all = makeSound(ctx, vol);
-    }
-    if (Sound.ctx.state !== 'running') Sound.ctx.resume();
-    Sound.all[name](...how);
-  } catch {} // a phone that refuses to play sound must never stop the game
+  try { if (wake()) Sound.all[name](...how); } catch {} // a phone that refuses to play sound must never stop the game
 }
 if (typeof module !== 'undefined') module.exports = { makeSound, Sound, play_ };

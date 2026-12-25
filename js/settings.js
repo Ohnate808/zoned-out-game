@@ -1,9 +1,10 @@
 // Zoned Out: every tuning number in one place. Change numbers here, then run: npm run simulate
 // Changing TILES or ROADS changes what every seed deals.
 const SETTINGS = {
-  release: 9, // the version number players see. Goes up with every launch; VERSIONS.md lists them all
+  release: 10, // the version number players see. Goes up with every launch; VERSIONS.md lists them all
   version: 3, // raise this when a rule change means old saved games no longer make sense
   board: 8,
+  musicVolume: 0.5, // the background music, from 0 (silent) to 1
   // New games pick a seed from the first row. Each row is [lowest seed, highest seed, empty squares between
   // the river and every wall]. Older seeds keep their old river, so old challenge links still match:
   // to change the margin, add a new row at the top. Seeds in no row are the oldest, and start at a wall.
